@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HESITATE · Lessons in Hesitation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=VT323&family=Just+Me+Again+Down+Here&display=swap">
+<style>
+  :root{--bg:#231F1C;--paper:#f4efe4;--ink:#efe8dc;--soft:#b9ae9f;--ink-dark:#2b2620;--accent:#9c3b2a;--line:#cfc4b2}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--soft);font-family:"IBM Plex Sans",system-ui,sans-serif;overflow-x:hidden}
+  /* one window: the field report on the left, the three specimens circling on the right */
+  body{height:100dvh;overflow:hidden;display:grid;grid-template-columns:minmax(320px,40%) 1fr;grid-template-rows:1fr auto}
+  header{position:relative;z-index:2;grid-column:1;grid-row:1;align-self:center;padding:24px 0 0 max(24px,4vw)}
+  .kicker{font:20px "VT323",monospace;letter-spacing:.16em;color:var(--accent)}
+  h1{font-size:22px;margin:4px 0 10px;color:#c4553f;font-weight:600;letter-spacing:.02em}
+  h1 .px{font-family:"VT323",monospace;font-weight:400;font-size:1.25em;letter-spacing:.04em}
+  /* the big handwritten word: three copies that never quite line up */
+  .wordpix{display:inline-block;filter:url(#pix4);padding:10px 24px 18px 8px;margin:-10px 0 -18px -8px}
+  .word{position:relative;display:inline-block;font-family:"Just Me Again Down Here",cursive;font-size:clamp(64px,10.5vw,160px);line-height:.95;
+    transform:rotate(-4deg) skewX(-6deg);transform-origin:left bottom;margin:6px 0 0 -4px;padding-right:.1em;user-select:none}
+  .word span{display:block}
+  .word .main{position:relative;color:#f1ebdf}
+  .word .ghost{position:absolute;left:0;top:0;mix-blend-mode:screen}
+  .word .red{color:#c4553f;opacity:.6;transform:translate(6px,6px);animation:driftR 7s ease-in-out infinite}
+  .word .blue{color:#3e6f93;opacity:.5;transform:translate(-5px,-5px);animation:driftB 8s ease-in-out infinite}
+  @keyframes driftR{0%,100%{transform:translate(6px,6px)}50%{transform:translate(9px,4px)}}
+  @keyframes driftB{0%,100%{transform:translate(-5px,-5px)}50%{transform:translate(-3px,-8px)}}
+  @media (prefers-reduced-motion:reduce){.word .ghost{animation:none}}
+  .lead{font-size:15px;line-height:1.75;margin:0;max-width:640px}
+  #desk{position:relative;grid-column:2;grid-row:1/3;padding:0 max(24px,3vw);height:100%;min-height:0}
+  .tile{position:absolute;width:178px;transform-origin:0 0;cursor:pointer;user-select:none;-webkit-user-select:none;z-index:3}
+  .tile canvas{width:150px;height:150px;display:block;margin:0 auto;image-rendering:pixelated}
+  /* museum specimen card under each object */
+  .spec{margin-top:-4px;padding:5px 8px 6px;border:1px solid #4d453e;font:12px/1.32 "IBM Plex Sans",system-ui,sans-serif;color:var(--soft);text-align:left;background:rgba(35,31,28,.85)}
+  .spec .row{margin-bottom:3px}
+  .spec .row:last-child{margin-bottom:0}
+  .spec .en{display:block;color:#8f857a}
+  .spec .hd{color:var(--ink)}
+  .spec .hd .en{font:15px/1.05 "VT323",monospace;letter-spacing:.06em;color:#c4553f}
+  .spec .res.done{color:var(--ink)}
+  .spec .res.done .en{color:#c4553f}
+  .tile .name{text-align:center;font-size:13px;color:var(--ink);margin-top:-6px;letter-spacing:.04em}
+  #bar{grid-column:1;grid-row:2;padding:0 0 28px max(24px,4vw)}
+  #cap{font-size:14px;line-height:1.7;min-height:1.7em;max-width:720px;color:var(--ink)}
+  button{font:inherit;font-size:13px;padding:8px 16px;border:1px solid var(--soft);background:transparent;color:var(--soft);border-radius:2px;cursor:pointer;letter-spacing:.05em}
+  button:hover{background:rgba(239,232,220,.08)}
+  #lesson{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}
+  #lesson iframe{flex:1;border:0;width:100%;background:var(--bg)}
+  #lessonbar{flex:none;display:flex;justify-content:flex-end;padding:8px 16px;background:var(--bg);border-bottom:1px solid #3a332d}
+  #back{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px;font-weight:600;background:var(--paper);color:var(--ink-dark);border-color:var(--ink-dark)}
+  #back:hover{background:#e6dfd2}
+  [hidden]{display:none!important}
+  /* narrow screens: stack and scroll */
+  @media (max-width:860px){
+    body{display:block;height:auto;overflow:auto}
+    header{padding:24px max(16px,4vw) 0}
+    #bar{padding:0 max(16px,4vw) 32px}
+    #desk{height:700px}
+    .tile{width:140px}.tile canvas{width:120px;height:120px}
+    .spec{font-size:11px;padding:4px 6px}
+  }
+  /* old-software type: Plex Sans for text, Plex Sans Condensed for titles and buttons, VT323 for pixel labels */
+  h1,button,#home,#back{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif!important;letter-spacing:.02em}
+  h1{font-weight:700}
+  button,#home,#back{font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <!-- chunky pixels: sample every 4th px, grow each sample into a 4x4 block -->
+    <filter id="pix4" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feFlood x="2" y="2" width="1" height="1" flood-color="#000"/>
+      <feComposite width="4" height="4"/>
+      <feTile result="grid"/>
+      <feComposite in="SourceGraphic" in2="grid" operator="in"/>
+      <feMorphology operator="dilate" radius="2"/>
+    </filter></defs></svg>
+  <div class="wordpix"><div class="word" aria-label="hesitate">
+    <span class="ghost blue" aria-hidden="true">hesitate</span>
+    <span class="ghost red" aria-hidden="true">hesitate</span>
+    <span class="main">hesitate</span>
+  </div></div>
+  <h1><span class="px">Lessons in Hesitation</span></h1>
+  <p class="lead">Field report from Earth.<br>Earthlings do something we don’t. They hesitate.<br>They pause before they speak, delete what they write, change their minds.<br>I brought back three specimens. Pick one to begin.</p>
+</header>
+
+<div id="desk"></div>
+
+<div id="bar"><div id="cap">Click something to begin.</div></div>
+
+<div id="lesson" hidden>
+  <div id="lessonbar"><button id="back">Back to desk</button></div>
+  <iframe id="frame" allow="microphone; autoplay" title="lesson"></iframe>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="lessons/objects.js"></script>
+<script>
+(() => {
+  const desk = document.getElementById('desk'), cap = document.getElementById('cap');
+  const lessonEl = document.getElementById('lesson'), frame = document.getElementById('frame'), backBtn = document.getElementById('back');
+
+  const OBJS = [
+    { key: 'shark', en: 'SHARK', no: '01', file: 'lessons/shark.html',
+      use: 'the pause when you don’t know' },
+    { key: 'dandelion', en: 'DANDELION', no: '02', file: 'lessons/dandelion.html',
+      use: 'how many breaths before letting go' },
+    { key: 'soil', en: 'SOIL', no: '03', file: 'lessons/strata.html',
+      use: 'where deleted words go' }
+  ];
+  const row = (cls, en) => `<div class="row ${cls}"><span class="en">${en}</span></div>`;
+
+  const tiles = OBJS.map((o, i) => {
+    const el = document.createElement('div'); el.className = 'tile';
+    const cv = document.createElement('canvas'); el.appendChild(cv);
+    const nm = document.createElement('div'); nm.className = 'spec';
+    nm.innerHTML = row('hd', `SPECIMEN ${o.no} · ${o.en}`)
+      + row('', 'Collected: Earth')
+      + row('', 'Purpose: ' + o.use)
+      + row('res', 'Result: pending');
+    el.appendChild(nm);
+    desk.appendChild(el);
+    const view = HesitateObjects.createView(cv, o.key);
+    return { o, i, el, nm, cv, view, off: i * Math.PI * 2 / 3 };
+  });
+
+  function sizeTiles(){
+    tiles.forEach(t => t.view.resize());
+  }
+
+  // ---------- the three things circle clockwise (top -> right -> bottom -> left) ----------
+  // shrink the specimens on short windows so the orbit always fits
+  const fitScale = () => Math.max(.55, Math.min(1, (desk.clientHeight - 20) / 700, (desk.clientWidth - 40) / 620));
+  function orbitPos(t, ang){
+    const f = fitScale(), w = t.el.offsetWidth * f, h = t.el.offsetHeight * f, pad = parseFloat(getComputedStyle(desk).paddingLeft);
+    const span = desk.clientWidth - pad * 2, top = 10, bottom = Math.max(top, desk.clientHeight - h - 10);
+    const s = Math.sin(ang), depth = (s + 1) / 2, k = .8 + depth * .2;
+    return { x: pad + span / 2 - w * k / 2 + Math.cos(ang) * span * .34, y: (top + bottom) / 2 + s * (bottom - top) / 2 + h * (1 - k) / 2, depth, scale: f * k };
+  }
+  let phase = Math.PI / 2, orbitSpeed = 1, orbitHover = null;
+
+  // ---------- lessons: the order you open them is the order you take them ----------
+  const visited = [];
+  function openLesson(t){
+    if (!visited.includes(t.o.key)) visited.push(t.o.key);
+    frame.src = `${t.o.file}?n=${visited.indexOf(t.o.key) + 1}`;
+    lessonEl.hidden = false; backBtn.hidden = false;
+  }
+  tiles.forEach(t => {
+    t.el.addEventListener('pointerenter', () => { orbitHover = t; });
+    t.el.addEventListener('pointerleave', () => { if (orbitHover === t) orbitHover = null; });
+    t.el.addEventListener('click', () => openLesson(t));
+  });
+  backBtn.addEventListener('click', () => {
+    lessonEl.hidden = true; backBtn.hidden = true; frame.src = 'about:blank';
+    cap.textContent = visited.length === tiles.length ? 'All three lessons done.' : 'Click something to continue.';
+    playResults();
+  });
+
+  // ---------- results come back from the lesson in the frame ----------
+  const fmt = n => (Math.round(n * 10) / 10).toString();
+  const pl = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  const RESULT = {
+    shark: d => [`Longest pause ${fmt(d.longestPause)} s · ${pl(d.pressed, 'tooth', 'teeth')} pressed`],
+    dandelion: d => [`${pl(d.breaths, 'breath', 'breaths')} · last one ${fmt(d.ratio)}× the first`],
+    soil: d => [`${pl(d.layers, 'layer', 'layers')} settled · ${Math.round(d.pauseSeconds)} s of pauses`]
+  };
+  let typing = new Map();
+  function typeOut(el, text){
+    clearInterval(typing.get(el)); el.textContent = '';
+    let i = 0; typing.set(el, setInterval(() => { el.textContent = text.slice(0, ++i); if (i >= text.length) clearInterval(typing.get(el)); }, 32));
+  }
+  addEventListener('message', e => {
+    if (e.source !== frame.contentWindow || !e.data || !RESULT[e.data.lesson]) return;
+    const d = e.data, nums = Object.keys(d).filter(k => k !== 'lesson');
+    if (!nums.every(k => Number.isFinite(d[k]))) return;
+    pending.set(d.lesson, RESULT[d.lesson](d));   // typed out once you're back at the desk
+  });
+  const pending = new Map();
+  function playResults(){
+    let delay = 450;
+    pending.forEach(([en], key) => {
+      const res = tiles.find(t => t.o.key === key).nm.querySelector('.res');
+      setTimeout(() => {
+        res.classList.add('done');
+        typeOut(res.querySelector('.en'), 'Result: ' + en);
+      }, delay);
+      delay += 900;
+    });
+    pending.clear();
+  }
+
+  // ---------- loop ----------
+  let t0 = performance.now();
+  function loop(now){
+    const dt = Math.min(now - t0, 100); t0 = now;
+    orbitSpeed += ((orbitHover ? 0 : 1) - orbitSpeed) * Math.min(1, dt / 200);
+    phase += orbitSpeed * dt / 1000 * (Math.PI * 2 / 26); // one lap ~26s
+    tiles.forEach(t => {
+      const p = orbitPos(t, phase + t.off);
+      t.el.style.left = p.x + 'px'; t.el.style.top = p.y + 'px';
+      t.el.style.transform = `scale(${p.scale.toFixed(3)})`;
+      t.el.style.zIndex = 3 + Math.round(p.depth * 4);
+      t.view.tick(now, dt);
+    });
+    requestAnimationFrame(loop);
+  }
+  function layout(){ sizeTiles(); }
+  addEventListener('resize', layout);
+  layout(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

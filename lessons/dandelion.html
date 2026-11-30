@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Before Letting Go</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=VT323&display=swap">
+<style>
+/* Layout (from the sketch): input bar on top, old wallpaper with a red picture frame holding the dandelion,
+   an instruction panel at the bottom. Micro-pixel look: hard edges, stepped bevels, no blur. Yellow + red-brown. */
+:root{
+  --paper:#fbf3dc; --fg:#5a3423; --muted:#8a6450; --line:#b9ad9c;
+  --stem:#5d7f4c; --heavy:#c4553f; --head:#fbf8f0; --accent:#9c3b2a;
+  --rb:#9a6a52; --red:#c0685a; --red-hi:#dd9284; --red-lo:#94473c; --gold:#f0d58c; --gold-lo:#cfa95e;
+  --mono:"IBM Plex Sans",system-ui,sans-serif;
+  --sans:"IBM Plex Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;color:var(--fg);font-family:var(--sans)}
+html{background:#f1e2b4}
+body{background-color:#f1e2b4;background-size:80px 112px;image-rendering:pixelated}
+body *{image-rendering:auto}
+.wrap{max-width:900px;margin:0 auto;padding:14px 16px 14px;display:flex;flex-direction:column;gap:0;height:100dvh}
+.panel{background:var(--paper);border:3px solid var(--rb);box-shadow:5px 5px 0 rgba(120,70,40,.18);padding:12px 14px}
+.topbar{display:flex;gap:14px;align-items:center;flex:none}
+[hidden]{display:none!important}
+input[type=text]{flex:1;min-width:0;font-family:var(--mono);font-size:15px;padding:9px 10px;
+  border:3px solid var(--rb);border-radius:0;background:#fffdf6;color:var(--fg)}
+button{font-family:var(--sans);font-size:14px;font-weight:600;padding:9px 20px;border-radius:3px;cursor:pointer;letter-spacing:.06em;
+  color:#fff4e0;text-shadow:1px 1px 0 #5e2a20,-1px -1px 0 rgba(0,0,0,.15);
+  background:linear-gradient(#cf7a6b,#b8604f 55%,#a85446);border:2px solid #4e231a;
+  box-shadow:inset 2px 2px 0 #eaa597,inset -2px -2px 0 #7a362b,inset 3px 3px 0 rgba(255,220,210,.25),
+    0 0 0 3px #8e4a3d,0 0 0 4px #e3ad9f,3px 4px 0 4px rgba(90,40,30,.25)}
+button:hover{background:linear-gradient(#d88576,#c2695a 55%,#b25b4d)}
+button:active{background:linear-gradient(#a85446,#b8604f);box-shadow:inset -2px -2px 0 #eaa597,inset 2px 2px 0 #7a362b,
+    0 0 0 3px #8e4a3d,0 0 0 4px #e3ad9f;transform:translate(1px,1px)}
+.seg{display:inline-flex;gap:12px}
+button[aria-pressed=true]{background:linear-gradient(#a85446,#b8604f);box-shadow:inset -2px -2px 0 #eaa597,inset 2px 2px 0 #7a362b,0 0 0 3px #8e4a3d,0 0 0 4px #e3ad9f;transform:translate(1px,1px)}
+button:disabled{opacity:.5;cursor:default;transform:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:5px}
+#grow{display:flex;align-items:center;gap:8px}
+#grow::after{content:"";width:0;height:0;border-left:10px solid #fff4e0;border-top:7px solid transparent;border-bottom:7px solid transparent;filter:drop-shadow(1px 1px 0 #5e2a20)}
+/* the wall: wallpaper shows through; the frame hangs in the middle */
+/* the frame takes whatever height is left, so the whole lesson fits one window */
+.wall{flex:1 1 0;min-height:0;padding:2.2vh 0;display:flex;justify-content:center}
+.frame{height:100%;max-width:100%;display:flex;padding:10px;background:var(--red);
+  border:6px solid;border-color:var(--red-hi) var(--red-lo) var(--red-lo) var(--red-hi);
+  box-shadow:0 0 0 3px var(--rb),8px 8px 0 3px rgba(120,70,40,.2)}
+.lip{position:relative;height:100%;border:5px solid;border-color:var(--gold-lo) var(--gold) var(--gold) var(--gold-lo);background:var(--gold-lo)}
+#c{height:100%;width:auto;max-width:100%;display:block;touch-action:none;image-rendering:pixelated}
+#t{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.instr{display:flex;flex-direction:column;gap:7px;flex:none}
+.num{font:12px var(--mono);letter-spacing:.18em;color:var(--accent)}
+h1{font-family:var(--sans);font-size:26px;margin:0;font-weight:600;color:var(--fg)}
+.lead{font-size:14px;color:var(--muted);line-height:1.7;margin:0;max-width:600px}
+#st{font-size:14px;color:var(--fg);min-height:1.4em}
+.meter{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.bar{flex:1;height:10px;background:#f3e6c4;border:2px solid var(--rb);overflow:hidden;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--red);transition:width .05s}
+.bar b{position:absolute;top:0;bottom:0;width:2px;background:var(--rb)}
+.hint{font-size:12px;color:var(--muted);line-height:1.6;margin:0}
+.row{display:flex;gap:16px;padding:4px;flex-wrap:wrap;align-items:center}
+.head-row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:-8px 0 -12px}
+.head-row > div{flex:1;min-width:0}
+canvas.obj{width:80px;height:80px;flex:none;display:block;image-rendering:pixelated;margin:-6px -4px -10px 0}
+.px{font-family:"VT323",monospace;font-size:1.5em;letter-spacing:.06em;vertical-align:-.08em}
+
+  .big{font-size:17px;line-height:1.45;font-weight:600;margin:0;max-width:760px}
+  .en{display:block;font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:400;font-size:.8em;opacity:.72;letter-spacing:0}
+  h1 .en{display:inline;font-size:.6em;margin-left:10px}
+  .small{font-size:14px;line-height:1.6;margin:0 0 8px;opacity:.85}
+  .small .en,#st .en,#cap .en,#stats .en{font-size:12.5px}
+  /* old-software type: Plex Sans for text, Plex Sans Condensed for titles and buttons, VT323 for pixel labels */
+  h1,button,#home,#back{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif!important;letter-spacing:.02em}
+  h1{font-weight:700}
+  button,#home,#back{font-weight:600}
+  /* tall narrow screens (phones): let it scroll and size the frame by width instead */
+  @media (max-aspect-ratio: 4/5){
+    .wrap{height:auto;min-height:100dvh}
+    .wall{flex:none;padding:24px 0}
+    .frame{height:auto;width:100%}
+    .lip{height:auto;width:100%}
+    #c{width:100%;height:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="panel topbar">
+    <button id="home" hidden onclick="location.href='../index.html'">◀ Desk</button>
+    <input id="tx" type="text" value="Hey I wanna say thank you Yes always forgive me" aria-label="what you want to say">
+    <button id="grow">Grow</button>
+  </div>
+  <div class="wall"><div class="frame"><div class="lip"><canvas id="c"></canvas><canvas id="t"></canvas></div></div></div>
+  <div class="panel instr">
+    <div class="head-row"><div>
+      <div class="num"><span class="px">lesson <span id="ln">2</span></span></div>
+      <h1>Dandelion · Before Letting Go</h1>
+    </div><canvas id="obj" class="obj" aria-hidden="true"></canvas></div>
+    <p class="big" style="color:var(--fg)">Is there something you’ve been hesitating to say? Write it on the flower. Then blow.</p>
+    <div id="st"></div>
+    <div class="meter"><span>breath</span><div class="bar"><i id="lv"></i><b id="th" style="left:20%"></b></div></div>
+    <div class="row"><button id="mic" class="primary">Turn on mic</button><span class="seg"><button data-m="earth" aria-pressed="true">Earthling</button><button data-m="native" aria-pressed="false">Native</button></span></div>
+  </div>
+</div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),st=document.getElementById('st');
+const lv=document.getElementById('lv'),th=document.getElementById('th');
+// drawn at a fraction of CSS resolution, scaled up with image-rendering:pixelated (matches the pixel objects)
+const W=720,H=520,DPR=.6;
+cv.width=W*DPR;cv.height=H*DPR;cv.style.aspectRatio=W+'/'+H;ctx.scale(DPR,DPR);
+// words go on a sharp full-resolution layer on top, so they stay crisp
+const tv=document.getElementById('t'),tx=tv.getContext('2d'),TD=Math.max(2,devicePixelRatio||1);
+tv.width=W*TD;tv.height=H*TD;tx.scale(TD,TD);
+// decorative fluff: many fine pappus filaments that make the puff look full (purely visual)
+const FLUFF=Array.from({length:90},(_,i)=>{const a=i/90*Math.PI*2+(Math.random()-.5)*.08;
+  return{a,r:58+Math.random()*34,ph:Math.random()*6,k:Math.random(),d:Math.random()}});
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// ---- old wallpaper: mustard stripes + a small red-brown flower, half-drop repeat ----
+(function wallpaper(){
+  const t=document.createElement('canvas');t.width=20;t.height=28;const g=t.getContext('2d');
+  const px=(x,y,c)=>{g.fillStyle=c;g.fillRect(((x%20)+20)%20,((y%28)+28)%28,1,1)};
+  g.fillStyle='#f1e2b4';g.fillRect(0,0,20,28);
+  g.fillStyle='#e8d29a';g.fillRect(0,0,2,28);g.fillRect(18,0,2,28);   // wide soft stripe
+  g.fillStyle='#f7ebc6';g.fillRect(2,0,1,28);g.fillRect(17,0,1,28);   // light edges
+  g.fillStyle='#d9bb7a';for(let y=0;y<28;y+=2)g.fillRect(9,y,1,1);     // dotted centre line
+  const flower=(cx,cy)=>{
+    const R='#c98a72',D='#a87560',L='#f7e7b8';
+    [[0,-2],[-1,-1],[1,-1],[-2,0],[2,0],[-1,1],[1,1],[0,2]].forEach(([x,y])=>px(cx+x,cy+y,R));
+    px(cx,cy,L);px(cx,cy+3,D);px(cx-1,cy+4,'#9bb07a');px(cx+1,cy+4,'#9bb07a');px(cx,cy+4,D);
+    px(cx,cy-1,'#d9a08a');px(cx-1,cy,'#d9a08a');
+  };
+  flower(9,7);flower(19,21);
+  document.documentElement.style.backgroundImage=document.body.style.backgroundImage=`url(${t.toDataURL()})`;document.body.style.minHeight="100vh";
+})();
+
+// ---- sky: stepped bands, pixel clouds drifting ----
+const SKY=['#93c5ea','#9ecbec','#a9d2ef','#b4d8f1','#bfdef3','#cae4f5','#d5eaf7','#e0f0f9'];
+const CLOUDS=[
+  {x:60, y:70, v:6, s:['...XXX.....','.XXXXXXX...','XXXXXXXXXX.','.XXXXXXXXXX']},
+  {x:430,y:40, v:4, s:['..XXX..','XXXXXXX','.XXXXX.']},
+  {x:520,y:150,v:8, s:['....XX....','..XXXXXX..','XXXXXXXXXX']},
+  {x:180,y:250,v:5, s:['.XXX..','XXXXXX','.XXXX.']}
+];
+function drawSky(now){
+  const bh=H/SKY.length;
+  SKY.forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(0,Math.floor(i*bh),W,Math.ceil(bh)+1)});
+  const C=9;
+  CLOUDS.forEach(cl=>{
+    const w=cl.s[0].length*C, x=((cl.x+now/1000*cl.v)%(W+w))-w;
+    cl.s.forEach((row,r)=>[...row].forEach((ch,k)=>{if(ch!=='X')return;
+      ctx.fillStyle='#e9f3f9';ctx.fillRect(Math.round(x+k*C),Math.round(cl.y+r*C+C*.6),C,C);}));
+    cl.s.forEach((row,r)=>[...row].forEach((ch,k)=>{if(ch!=='X')return;
+      ctx.fillStyle='#ffffff';ctx.fillRect(Math.round(x+k*C),Math.round(cl.y+r*C),C,C);}));
+  });
+}
+const HX=W/2-10,HY=200;
+
+// how heavy each word is (0 light – 1 heavy); phrases are matched first
+const WEIGHTS={'forgive me':.95,'i love you':.95,'miss you':.9,'sorry':.9,'love':.9,'goodbye':.8,'leave':.75,
+ 'afraid':.75,'always':.6,'thank you':.55,'actually':.45,
+ '对不起':.95,'原谅我':.95,'我爱你':.95,'我想你':.9,'分手':.9,'再见':.8,'离开':.8,'害怕':.75,'永远':.6,'谢谢你':.55,'谢谢':.5,'其实':.45};
+const KEYS=Object.keys(WEIGHTS).sort((a,b)=>b.length-a.length);
+function tokens(s){
+  const out=[];let rest=s.trim();
+  while(rest.length){
+    const low=rest.toLowerCase();
+    const k=KEYS.find(k=>low.startsWith(k)&&(/[一-鿿]/.test(k)||!/[a-z]/i.test(low[k.length]||' ')));
+    if(k){out.push([rest.slice(0,k.length),WEIGHTS[k]]);rest=rest.slice(k.length).trim();continue}
+    const m=rest.match(/^[a-zA-Z'’]+/);
+    if(m){out.push([m[0],.1]);rest=rest.slice(m[0].length).trim();continue}
+    if(/^[一-鿿]/.test(rest)){out.push([rest.slice(0,2).replace(/[^一-鿿]/g,''),.1]);rest=rest.slice(2).trim();continue}
+    rest=rest.slice(1).trim();
+  }
+  return out.filter(t=>t[0]).slice(0,22);
+}
+// a word needs this many breaths: light 1, middle 2, heavy 3
+const need=w=>w<.3?1:w<.7?2:3;
+
+const report=d=>{if(parent!==window)parent.postMessage(d,'*')};
+let amts=[],curAmt=0,mode='earth',seeds=[],breaths=0,blowing=false,quietFor=0,loudFor=0,flewThis=[];
+function grow(){
+  let t=tokens(document.getElementById('tx').value);const n=t.length;
+  if(mode==='native')t=t.map(([w])=>[w,.1]);
+  seeds=t.map(([w,g],i)=>{const a=-Math.PI/2+(i/n)*Math.PI*2+(Math.random()-.5)*.15;
+    return{w,g,need:need(g),got:0,cur:0,a,r:100+Math.random()*30,slack:0,free:false,x:0,y:0,vx:0,vy:0,al:1,ph:Math.random()*6,tr:0}});
+  amts=[];curAmt=0;breaths=0;st.textContent='Type your words and press “Grow”. Blow into the microphone, or hold the space bar.';
+}
+
+// ---- breath input: microphone, or hold space / press on canvas ----
+let micOn=false,analyser=null,buf=null,ambient=0,thr=.05,holding=false;
+document.getElementById('mic').onclick=async()=>{
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const ac=new (window.AudioContext||window.webkitAudioContext)();
+    const src=ac.createMediaStreamSource(stream);analyser=ac.createAnalyser();analyser.fftSize=1024;src.connect(analyser);
+    buf=new Float32Array(analyser.fftSize);
+    st.textContent='Don’t blow yet. Listening to the room…';
+    let s=0,k=0;const t0=performance.now();
+    await new Promise(res=>{(function cal(){if(performance.now()-t0>900)return res();s+=rms();k++;requestAnimationFrame(cal)})()});
+    ambient=s/Math.max(1,k);thr=Math.max(.035,ambient*3.2);micOn=true;
+    th.style.left=Math.min(90,thr/.4*100)+'%';
+    const b=document.getElementById('mic');b.textContent='Mic on';b.disabled=true;
+    st.textContent='Okay. Blow.';
+  }catch(e){st.textContent='Couldn’t open the mic. Hold the space bar instead.'}
+};
+function rms(){analyser.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];return Math.sqrt(s/buf.length)}
+window.addEventListener('keydown',e=>{if(e.code==='Space'&&document.activeElement.tagName!=='INPUT'){e.preventDefault();holding=true}});
+window.addEventListener('keyup',e=>{if(e.code==='Space')holding=false});
+cv.addEventListener('pointerdown',()=>holding=true);window.addEventListener('pointerup',()=>holding=false);
+
+function intensity(){
+  let I=0;
+  if(micOn){const r=rms();I=Math.max(0,Math.min(1,(r-thr)/(thr*3)));lv.style.width=Math.min(100,r/.4*100)+'%'}
+  if(holding){I=Math.max(I,.75);if(!micOn)lv.style.width='60%'}else if(!micOn)lv.style.width='0%';
+  return I;
+}
+
+// ---- one breath = sustained blowing; after it ends, every word that felt it loosens one step ----
+function endBreath(){
+  breaths++;amts.push(curAmt);curAmt=0;
+  seeds.forEach(s=>{if(!s.free&&s.cur>.2){s.got++;s.slack=Math.min(1,s.got/s.need)}s.cur=0});
+  const left=seeds.filter(s=>!s.free);
+  if(!left.length){if(mode!=='native'&&amts[0]>0)report({lesson:'dandelion',breaths,ratio:amts[amts.length-1]/amts[0]});
+    st.textContent=mode==='native'?'One breath, all gone. Nothing felt heavy.':'In hesitating, you grew more certain.';return}
+  st.textContent='Still holding on: '+left.map(s=>s.w).join(', ')+'.';
+  flewThis=[];
+}
+
+let last=0;
+function loop(now){
+  const dt=Math.min(.05,(now-(last||now))/1000);last=now;
+  const I=intensity();
+  if(blowing)curAmt+=I*dt;
+  if(I>0){loudFor+=dt;quietFor=0;if(loudFor>.08)blowing=true}
+  else{quietFor+=dt;if(quietFor>.3){if(blowing)endBreath();blowing=false;loudFor=0}}
+  seeds.forEach(s=>{
+    if(s.free){s.x+=s.vx*dt*60;s.y+=s.vy*dt*60+Math.sin(now/500+s.ph)*.3;s.vy-=.006*(1-s.g)*dt*60;
+      if(s.x>W+60||s.y<-40)s.al=Math.max(0,s.al-dt*1.5);return}
+    s.tr=blowing?I*(0.4+s.g):Math.max(0,s.tr-dt*2);
+    if(blowing){s.cur+=I*dt;
+      if(s.got+1>=s.need&&s.cur>.22+s.g*.35){s.free=true;flewThis.push(s.w);
+        const sp=1-s.g*.6;s.vx=(1.3+Math.random()*1.4)*sp+.4;s.vy=-(.5+Math.random()*1.1)*sp}}
+  });
+  draw(now);requestAnimationFrame(loop);
+}
+
+function draw(now){
+  const fg='#2b2620',line='rgba(255,255,255,.9)',heavy=css('--heavy');
+  ctx.clearRect(0,0,W,H);
+  drawSky(now);
+  // a light breeze: the whole flower leans around the base of the stem
+  const sw=Math.sin(now/1700)*.045+Math.sin(now/730+1)*.012, cs=Math.cos(sw), sn=Math.sin(sw), BX=HX+10, BY=H;
+  const R=(x,y)=>{const dx=x-BX,dy=y-BY;return[BX+dx*cs-dy*sn,BY+dx*sn+dy*cs]};
+  const [hx,hy]=R(HX,HY),[s0x,s0y]=R(HX,HY+14),[s1x,s1y]=R(HX+40,HY+170);
+  ctx.strokeStyle=css('--stem');ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(s0x,s0y);ctx.quadraticCurveTo(s1x,s1y,BX,BY);ctx.stroke();
+  // the puff: fine filaments with little tufts; it thins as words fly off
+  const flown=seeds.length?seeds.filter(s=>s.free).length/seeds.length:0;
+  ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.arc(hx,hy,78*(1-flown*.5),0,7);ctx.fill();
+  FLUFF.forEach(f=>{if(f.d<flown*.85)return;
+    const a=f.a+Math.sin(now/900+f.ph)*.03, r=f.r;
+    const [ex,ey]=R(HX+Math.cos(a)*r,HY+Math.sin(a)*r);
+    ctx.strokeStyle='rgba(255,255,255,'+(.45+f.k*.35)+')';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(hx,hy);ctx.lineTo(ex,ey);ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.85)';
+    for(let j=-2;j<=2;j++){const b=a+sw+j*.35;ctx.beginPath();ctx.moveTo(ex,ey);ctx.lineTo(ex+Math.cos(b)*7,ey+Math.sin(b)*7);ctx.stroke()}
+  });
+  ctx.fillStyle=css('--head');ctx.beginPath();ctx.arc(hx,hy,16,0,7);ctx.fill();
+  ctx.strokeStyle='#c9c1ae';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#b9a98a';for(let i=0;i<9;i++){const b=i*2.4,q=i%3*4+3;ctx.fillRect(hx+Math.cos(b)*q-1,hy+Math.sin(b)*q-1,2,2)}
+  tx.clearRect(0,0,W,H);tx.textBaseline='middle';
+  seeds.forEach(s=>{
+    ctx.globalAlpha=s.al;tx.globalAlpha=s.al;
+    tx.font=(s.g>.6?'600 ':'')+(17+s.g*3)+'px '+css('--mono');
+    tx.fillStyle=s.g>.6?heavy:fg;
+    if(!s.free){
+      const wob=Math.sin(now/40+s.ph)*s.tr*.12;
+      const a=s.a+wob,r=s.r+s.slack*14+Math.sin(now/60+s.ph)*s.tr*5;
+      const [x,y]=R(HX+Math.cos(a)*r,HY+Math.sin(a)*r);s.x=x;s.y=y;
+      ctx.strokeStyle=line;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(hx,hy);
+      const [mx,my]=R(HX+Math.cos(a)*r*.5,HY+Math.sin(a)*r*.5+s.slack*10);ctx.quadraticCurveTo(mx,my,x,y);ctx.stroke();
+      tx.save();tx.translate(x,y);const flip=Math.cos(a)<0;tx.rotate((flip?a+Math.PI:a)+sw);
+      tx.textAlign=flip?'right':'left';tx.fillText(s.w,flip?-4:4,0);tx.restore();
+    }else{
+      ctx.strokeStyle=line;ctx.lineWidth=.8;
+      for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(s.x,s.y+12);ctx.lineTo(s.x+k*4,s.y+3);ctx.stroke()}
+      tx.textAlign='center';tx.fillText(s.w,s.x,s.y);
+    }
+    ctx.globalAlpha=1;tx.globalAlpha=1;
+  });
+}
+
+document.getElementById('grow').onclick=grow;
+document.getElementById('tx').addEventListener('keydown',e=>{if(e.key==='Enter')grow()});
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{
+  mode=b.dataset.m;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  grow();if(mode==='native')st.textContent='Native: every word weighs the same. Blow.';
+});
+const ln=new URLSearchParams(location.search).get('n');
+if(ln)document.getElementById('ln').textContent=ln;
+grow();requestAnimationFrame(loop);
+</script>
+<script src="../vendor/three.min.js"></script>
+<script src="objects.js"></script>
+<script>HesitateObjects.mount(document.getElementById('obj'), 'dandelion');</script>
+<script>if(self===top)document.getElementById('home').hidden=false;</script>
+</body>
+</html>

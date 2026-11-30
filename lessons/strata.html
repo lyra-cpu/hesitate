@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Back and Forth</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=VT323&display=swap">
+<style>
+  :root{--bg:#100e20;--ink:#f3ecdc;--soft:#c9c3d8;--accent:#e58a6f}
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  html,body{margin:0;color:var(--soft);font-family:"IBM Plex Sans",system-ui,sans-serif}
+  /* one window: Earth at the top, the writing box takes the middle, the home planet's horizon at the bottom */
+  body{position:relative;height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;padding:150px 16px clamp(70px,13vh,150px)}
+  #space{position:absolute;left:0;top:0;width:100%;z-index:-1;image-rendering:pixelated;pointer-events:none}
+  header{width:min(1000px,100%);margin-bottom:8px;flex:none}
+  .lesson-head .num{font:12px "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.18em;color:var(--accent);margin-bottom:4px}
+  .lesson-head h1{font-size:26px!important;margin:0 0 6px!important}
+  .lesson-head .hint{max-width:640px;margin-bottom:6px!important}
+  h1{font-size:18px;margin:0 0 4px;font-weight:600;letter-spacing:.04em;color:var(--ink)}
+  .hint{font-size:13px;margin:0;opacity:.8;line-height:1.6}
+  #wrap{position:relative;flex:1 1 0;min-height:0;max-width:100%;padding:6px;background:#2b2546;border:3px solid;border-color:#a79fd0 #4b4278 #4b4278 #a79fd0;box-shadow:0 0 0 3px #0b0918,0 0 40px rgba(150,170,255,.18)}
+  canvas{display:block;cursor:text}
+  #cv{height:100%;width:auto;max-width:100%}
+  #cv{image-rendering:pixelated}
+  #ta{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;font-size:16px}
+  #tip{position:absolute;pointer-events:none;background:rgba(43,38,32,.92);color:#f4efe4;font:13px/1.6 "IBM Plex Sans",system-ui,sans-serif;padding:6px 10px;border-radius:2px;max-width:260px;white-space:pre-wrap;transform:translate(-50%,-115%)}
+  .bar{width:min(1000px,100%);flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .bar .left{display:flex;align-items:center;gap:18px;min-width:0}
+  #stats{font-size:13px;opacity:.85}
+  /* chunky bevelled metal buttons, each sunk in its own slot */
+  button,#home{font:inherit;font-size:14px;font-weight:600;padding:9px 20px;border-radius:3px;cursor:pointer;letter-spacing:.06em;
+    color:#f2f2ee;text-shadow:1px 1px 0 #1c1c1f,-1px -1px 0 rgba(0,0,0,.2);text-decoration:none;
+    background:linear-gradient(#7b7c80,#5f6064 55%,#545559);border:2px solid #1a1a1d;
+    box-shadow:inset 2px 2px 0 #a9aaae,inset -2px -2px 0 #36373a,inset 3px 3px 0 rgba(255,255,255,.12),
+      0 0 0 3px #3b3c40,0 0 0 4px #8d8e93,3px 4px 0 4px rgba(0,0,0,.35)}
+  button:hover,#home:hover{background:linear-gradient(#88898d,#6b6c70 55%,#5f6064)}
+  button:active,#home:active{background:linear-gradient(#545559,#5f6064);transform:translate(1px,1px);
+    box-shadow:inset -2px -2px 0 #a9aaae,inset 2px 2px 0 #36373a,0 0 0 3px #3b3c40,0 0 0 4px #8d8e93}
+  button:disabled{opacity:.45;cursor:default;transform:none}
+  details{position:relative;font-size:13px;line-height:1.7;flex:none}
+  summary{cursor:pointer;opacity:.8;white-space:nowrap}
+  /* opens upward as a small panel so the page never grows */
+  details .how{position:absolute;bottom:calc(100% + 8px);left:0;width:min(560px,88vw);background:#1b1830;border:1px solid #4b4278;box-shadow:0 0 0 3px #0b0918;padding:12px 14px;z-index:5}
+  [hidden]{display:none!important}
+  .head-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  .head-row > div{flex:1;min-width:0}
+  canvas.obj{width:84px!important;height:84px!important;flex:none;display:block;image-rendering:pixelated;background:transparent!important;box-shadow:none!important;border-radius:0!important;cursor:default}
+  .px{font-family:"VT323",monospace;font-size:1.5em;letter-spacing:.06em;vertical-align:-.08em}
+
+  #home{position:absolute;left:max(20px,3vw);top:20px;z-index:2;font-size:13px;padding:7px 14px}
+  [hidden]{display:none!important}
+
+  .big{font-size:17px;line-height:1.45;font-weight:600;margin:2px 0 4px;max-width:900px}
+  .en{display:block;font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:400;font-size:.8em;opacity:.72;letter-spacing:0}
+  h1 .en{display:inline;font-size:.6em;margin-left:10px}
+  .small{font-size:13px;line-height:1.5;margin:0 0 6px;opacity:.85}
+  .small .en,#st .en,#cap .en,#stats .en{font-size:12.5px}
+  /* old-software type: Plex Sans for text, Plex Sans Condensed for titles and buttons, VT323 for pixel labels */
+  h1,button,#home,#back{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif!important;letter-spacing:.02em}
+  h1{font-weight:700}
+  button,#home,#back{font-weight:600}
+</style>
+</head>
+<body>
+<canvas id="space" aria-hidden="true"></canvas>
+<a id="home" href="../index.html" hidden>← Back to desk</a>
+<header class="lesson-head">
+  <div class="head-row"><div>
+  <div class="num"><span class="px">lesson <span id="ln">1</span></span></div>
+  <h1>Soil · Back and Forth</h1>
+  <p class="big" style="color:var(--ink)">Is there something you wrote, deleted, and wrote again? Write it here. Delete as much as you like.</p>
+  <p class="small">Click the paper to start writing. Press “Done” when you’re finished.</p>
+  </div><canvas id="obj" class="obj" aria-hidden="true"></canvas></div>
+</header>
+<div id="wrap">
+  <canvas id="cv"></canvas>
+  <input id="ta" maxlength="46" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div id="tip" hidden></div>
+</div>
+<div class="bar">
+  <div class="left">
+<details>
+  <summary>How it works</summary>
+  <div class="how">
+  · As you write, deleted letters quietly sink beneath the sentence and lift it up. You can’t see the pile, only the sentence slowly rising and bending.<br>
+  · A run of backspaces counts as one deletion. Each deletion gets its own colour.<br>
+  · Delete and rewrite in the same spot (back and forth) and the deletion stays. Delete and never come back, and its pile disappears and the sentence drops.<br>
+  · When you’re done, the layers underneath light up in the order you deleted them.<br>
+  · Just pausing (about 1.5 s or more) also builds a layer of time under the cursor. It shows up as a faint grey “–”.<br>
+  · If a pile gets too steep, letters slide off like sand. The earlier something sank, the deeper and darker it is.<br>
+  · When you stop typing, the cursor slows with you: the longer you pause, the slower and fainter it blinks.<br>
+  · Hover over the layers to see what’s buried there.
+  </div>
+</details>
+  <div id="stats"></div>
+  </div>
+  <div style="display:flex;gap:16px;padding:4px">
+    <button id="alien">Watch a native write</button>
+    <button id="again" hidden>Write another</button>
+    <button id="done">Done</button>
+  </div>
+</div>
+
+
+<script>
+(() => {
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const ta = document.getElementById('ta'), tip = document.getElementById('tip'), wrap = document.getElementById('wrap');
+  const stats = document.getElementById('stats'), doneBtn = document.getElementById('done'), againBtn = document.getElementById('again');
+  const LW = 1000, LH = 520, COLW = 20, LEFT = 40, NCOL = 46;
+  const Y0 = 450, LG = 16, MAXH = 24;
+  const FONT = '"IBM Plex Sans",system-ui,sans-serif';
+  // riso-like inks, one per deletion
+  const INKS = ['#e8a08c','#8fb0cf','#ecd98a','#8f9a78','#b3a6cf','#e2aab4','#c8d0a6','#7d7cc0','#c98fbb','#9aa7b0']; // chalky riso pastels: coral, powder blue, butter, olive, lavender, pink, sage, violet, orchid, slate
+
+  // speckles: faint ones on the paper, denser soil grit on the ground (fixed, so they don't shimmer)
+  const PAPER_DOTS = Array.from({ length: 380 }, () => [Math.random() * LW, Math.random() * (Y0 - 4), Math.random() < .25 ? 3 : 2,
+    ['rgba(120,100,80,.34)', 'rgba(156,59,42,.28)', 'rgba(62,111,147,.28)', 'rgba(120,100,80,.2)'][Math.floor(Math.random() * 4)]]);
+  const GROUND_DOTS = Array.from({ length: 420 }, () => [Math.random() * LW, Y0 + 3 + Math.random() * (LH - Y0 - 5), Math.random() < .3 ? 3 : 2,
+    ['rgba(90,68,48,.45)', 'rgba(90,68,48,.28)', 'rgba(150,120,90,.4)', 'rgba(250,245,235,.6)'][Math.floor(Math.random() * 4)]]);
+  function size(){
+    const dpr = .75; // low-res on purpose (.6 made the small buried letters hard to read), scaled up with image-rendering:pixelated
+    cv.width = LW * dpr; cv.height = LH * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  size(); addEventListener('resize', size);
+
+  let cols, grains, blown, Hr, prevVal, composing, focused, pend, revealed, queue, revealT, pauses, curPause, lastTG;
+  function reset(){
+    cols = Array.from({ length: NCOL }, () => []);
+    grains = []; blown = []; Hr = new Array(NCOL).fill(0);
+    prevVal = ''; ta.value = ''; composing = false; pend = []; revealed = false; queue = []; revealT = 0; pauses = []; curPause = null; lastTG = 0;
+    ta.readOnly = false; doneBtn.disabled = false; againBtn.hidden = true; againBtn.textContent = 'Write another'; stats.textContent = ''; tip.hidden = true;
+    ta.focus();
+  }
+  const xcol = c => LEFT + c * COLW + COLW / 2;
+  const rand = (a, b) => a + Math.random() * (b - a);
+
+  // ---------- record deletions (silently) ----------
+  function diff(a, b){
+    let p = 0; while (p < a.length && p < b.length && a[p] === b[p]) p++;
+    let s = 0; while (s < a.length - p && s < b.length - p && a[a.length - 1 - s] === b[b.length - 1 - s]) s++;
+    return { p, removed: a.slice(p, a.length - s), inserted: b.slice(p, b.length - s) };
+  }
+  function process(){
+    const v = ta.value, { p, removed, inserted } = diff(prevVal, v), now = performance.now();
+    if (removed.length) {
+      const last = pend[pend.length - 1];
+      if (last && !last.decided && now - last.t < 4000 && !inserted.length && (last.p === p + removed.length || last.p === p)) {
+        if (last.p === p + removed.length) { last.text = removed + last.text; last.p = p; } else last.text += removed;
+        last.t = now;
+      } else pend.push({ p, text: removed, t: now, decided: false, kept: false });
+      sink(pend[pend.length - 1], removed, p);
+    }
+    if (inserted.length) for (const d of pend) if (!d.decided) { d.decided = true; d.kept = Math.abs(p - d.p) <= 2; if (!d.kept) unsink(d); }
+    prevVal = v;
+  }
+  ta.addEventListener('compositionstart', () => composing = true);
+  ta.addEventListener('compositionend', () => { composing = false; setTimeout(process, 0); });
+  ta.addEventListener('input', e => { if (e.isComposing || composing) return; process(); });
+  const wake = () => { lastAct = performance.now(); phase = 0; curPause = null; };
+  ['keydown', 'input', 'compositionupdate', 'compositionstart'].forEach(ev => ta.addEventListener(ev, wake));
+  ta.addEventListener('focus', () => focused = true);
+  ta.addEventListener('blur', () => focused = false);
+  cv.addEventListener('mousedown', e => e.preventDefault());
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault(); if (revealed) return;
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * LW / r.width;
+    const c = Math.max(0, Math.min(ta.value.length, Math.round((x - LEFT) / COLW)));
+    ta.focus(); setTimeout(() => ta.setSelectionRange(c, c), 0);
+  });
+
+  // grains sink right away, but stay invisible until the end
+  function sink(d, text, p){
+    [...text].forEach((ch, j) => {
+      if (!ch.trim()) return;
+      let c = Math.max(0, Math.min(NCOL - 1, p + j));
+      if (cols[c].length >= MAXH) c = (cols[c - 1]?.length ?? 99) <= (cols[c + 1]?.length ?? 99) ? Math.max(0, c - 1) : Math.min(NCOL - 1, c + 1);
+      const g = { ch, d, x: xcol(c), y: Y0 - Hr[c] - 10, vy: 1, rot: rand(-0.18, 0.18), jit: rand(-1.6, 1.6), settled: false, alpha: 0 };
+      cols[c].push(g); grains.push(g);
+    });
+  }
+  function addTimeGrain(d, c){
+    c = Math.max(0, Math.min(NCOL - 1, c));
+    const g = { ch: '–', d, x: xcol(c), y: Y0 - Hr[c] - 10, vy: 1, rot: rand(-0.12, 0.12), jit: rand(-1.6, 1.6), settled: false, alpha: 0 };
+    cols[c].push(g); grains.push(g);
+  }
+  function unsink(d){
+    for (let c = 0; c < NCOL; c++) cols[c] = cols[c].filter(g => g.d !== d);
+    grains = grains.filter(g => g.d !== d);
+  }
+
+  // ---------- reveal ----------
+  doneBtn.addEventListener('click', () => {
+    if (revealed) return;
+    pend.forEach(d => { if (!d.decided) { d.decided = true; d.kept = false; unsink(d); } });
+    revealed = true; ta.readOnly = true; ta.blur(); doneBtn.disabled = true;
+    let ink = 0;
+    pend.forEach(d => { d.color = d.kept ? INKS[ink++ % INKS.length] : null; });
+    [...pend.filter(d => d.kept), ...pauses].sort((a, b) => a.t - b.t).forEach((d, i) => d.appearAt = 500 + i * 380);
+    revealT = performance.now();
+    const k = pend.filter(d => d.kept).length, b = pend.length - k;
+    if (!alienBtn.disabled && parent !== window) parent.postMessage({ lesson: 'soil', layers: k + pauses.length, pauseSeconds: pauses.reduce((a, p) => a + p.secs, 0) }, '*');
+    stats.textContent = 'Every hesitation settled into a layer.';
+    againBtn.hidden = false;
+  });
+  againBtn.addEventListener('click', reset);
+
+  // the alien writes once, perfectly: nothing underneath
+  const alienBtn = document.getElementById('alien');
+  alienBtn.addEventListener('click', () => {
+    reset(); ta.blur(); ta.readOnly = true; doneBtn.disabled = true; alienBtn.disabled = true;
+    const text = 'I am here to deliver your message.';
+    let i = 0;
+    const iv = setInterval(() => {
+      ta.value += text[i++]; process();
+      if (i >= text.length) {
+        clearInterval(iv);
+        setTimeout(() => {
+          doneBtn.disabled = false; doneBtn.click();
+          stats.textContent = 'Native: right the first time. Not one letter deleted, not one pause. Nothing underneath.';
+          againBtn.textContent = 'Your turn'; alienBtn.disabled = false;
+        }, 500);
+      }
+    }, 55);
+  });
+  const ln = new URLSearchParams(location.search).get('n');
+  if (ln) document.getElementById('ln').textContent = ln;
+
+  function drop(d){
+    [...d.text].forEach((ch, j) => {
+      if (!ch.trim()) return;
+      const c = Math.max(0, Math.min(NCOL - 1, d.p + j));
+      blown.push({ ch, x: xcol(c), y: Y0 - Hr[c] - 18, vx: rand(-.4, 1.4), vy: rand(-1.8, -.7), a: .6, rot: 0, vr: rand(-.05, .05) });
+    });
+  }
+
+  // ---------- sand ----------
+  function slide(){
+    for (let c = 0; c < NCOL; c++) {
+      const h = cols[c].length; if (!h) continue;
+      const l = c > 0 ? cols[c - 1].length : 99, r = c < NCOL - 1 ? cols[c + 1].length : 99;
+      const canL = h - l >= 4, canR = h - r >= 4;
+      if (!canL && !canR) continue;
+      const to = canL && canR ? (Math.random() < .5 ? c - 1 : c + 1) : canL ? c - 1 : c + 1;
+      const g = cols[c].pop(); g.settled = false; cols[to].push(g);
+      return;
+    }
+  }
+
+  // ---------- draw ----------
+  function shade(hex, t){ // darken a little with depth
+    const n = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+    return `rgb(${n.map(v => Math.round(v * (1 - 0.28 * t))).join(',')})`;
+  }
+  function fitFont(ch, base, weight = ''){
+    ctx.font = `${weight}${base}px ${FONT}`;
+    const w = ctx.measureText(ch).width;
+    return w > COLW * .98 ? Math.floor(base * COLW * .98 / w) : base;
+  }
+  let prevT = performance.now(), phase = 0, lastAct = performance.now(), slideT = 0;
+  function frame(now){
+    const dt = Math.min(50, now - prevT); prevT = now;
+    if (revealed) {
+      const t = now - revealT;
+      while (queue.length && t >= queue[0].at) drop(queue.shift().d);
+      for (const g of grains) if (g.d.kept && t > g.d.appearAt) g.alpha = Math.min(1, g.alpha + dt / 700);
+    }
+    if (!revealed && focused && !composing && now - lastAct > 1500) {
+      if (!curPause) { curPause = { time: true, kept: true, decided: true, t: now, secs: 0, color: '#8e999b', text: '' }; pauses.push(curPause); lastTG = now - 1500; }
+      curPause.secs += dt / 1000;
+      if (now - lastTG > 1800) { lastTG = now; addTimeGrain(curPause, ta.selectionStart ?? ta.value.length); }
+    }
+    slideT += dt; if (slideT > 60) { slideT = 0; slide(); }
+    for (let c = 0; c < NCOL; c++) Hr[c] += (cols[c].length * LG - Hr[c]) * 0.12;
+    for (let c = 0; c < NCOL; c++) cols[c].forEach((g, k) => {
+      const tx = xcol(c) + g.jit, ty = Y0 - (k + .5) * LG;
+      if (!g.settled && g.vy !== 0) {
+        g.vy += .45; g.y += g.vy; g.x += (tx - g.x) * .18;
+        if (g.vy > 0 && g.y >= ty) { g.y = ty; g.vy = 0; }
+      } else {
+        g.x += (tx - g.x) * .2; g.y += (ty - g.y) * .2;
+        if (Math.abs(ty - g.y) < .3 && Math.abs(tx - g.x) < .3) g.settled = true;
+      }
+    });
+
+    ctx.clearRect(0, 0, LW, LH);
+    ctx.fillStyle = '#f4efe4'; ctx.fillRect(0, 0, LW, LH);
+    for (const [x, y, s, c] of PAPER_DOTS) { ctx.fillStyle = c; ctx.fillRect(x, y, s, s); }
+    ctx.fillStyle = '#ddd3c2'; ctx.fillRect(0, Y0, LW, LH - Y0);
+    ctx.strokeStyle = 'rgba(110,90,70,.18)'; ctx.lineWidth = 1;
+    for (let y = Y0 + 8; y < LH; y += 8) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(LW, y); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(80,60,40,.45)'; ctx.beginPath(); ctx.moveTo(0, Y0); ctx.lineTo(LW, Y0); ctx.stroke();
+    for (const [x, y, s, c] of GROUND_DOTS) { ctx.fillStyle = c; ctx.fillRect(x, y, s, s); }
+
+    // layer bands: a tinted block behind every revealed grain, so each layer reads as a solid stratum
+    for (let c = 0; c < NCOL; c++) {
+      const n = cols[c].length;
+      cols[c].forEach((g, k) => {
+        if (g.alpha <= 0) return;
+        ctx.globalAlpha = g.alpha * .38;
+        ctx.fillStyle = shade(g.d.color, Math.min(1, (n - 1 - k) / 16));
+        ctx.fillRect(xcol(c) - COLW / 2, g.y - LG / 2, COLW, LG);
+      });
+    }
+    ctx.globalAlpha = 1;
+    // grains: each deletion its own ink
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let c = 0; c < NCOL; c++) {
+      const n = cols[c].length;
+      cols[c].forEach((g, k) => {
+        if (g.alpha <= 0) return;
+        ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.rot); ctx.globalAlpha = g.alpha;
+        ctx.fillStyle = shade(g.d.color, .9 + .7 * Math.min(1, (n - 1 - k) / 16)); // letters a shade darker than their band
+        ctx.font = `700 ${fitFont(g.ch, 16, "700 ")}px ${FONT}`;
+        ctx.fillText(g.ch, 0, 0); ctx.restore(); ctx.globalAlpha = 1;
+      });
+    }
+    // strata lines: the bottom surface of every layer, plus the ground surface on top
+    if (revealed) {
+      const runs = new Map(), alpha = new Map();
+      for (const g of grains) alpha.set(g.d, Math.max(alpha.get(g.d) || 0, g.alpha));
+      for (let c = 0; c < NCOL; c++) {
+        let prev = null;
+        cols[c].forEach((g, k) => {
+          if (g.d !== prev) { (runs.get(g.d) || runs.set(g.d, []).get(g.d)).push([c, g.y + LG / 2]); prev = g.d; }
+        });
+      }
+      const line = (pts, color, a, w) => {
+        let seg = [pts[0]];
+        const flush = () => {
+          if (!seg.length) return;
+          ctx.beginPath();
+          const x0 = xcol(seg[0][0]) - COLW / 2, xn = xcol(seg[seg.length - 1][0]) + COLW / 2;
+          ctx.moveTo(x0, seg[0][1]);
+          seg.forEach(([c, y], i) => {
+            const x = xcol(c), wob = Math.sin(c * 1.7 + y * .3) * .8;
+            if (i === 0) ctx.lineTo(x, y + wob);
+            else { const [pc, py] = seg[i - 1]; ctx.quadraticCurveTo(xcol(pc), py, (xcol(pc) + x) / 2, (py + y) / 2 + wob); }
+          });
+          ctx.lineTo(xn, seg[seg.length - 1][1]);
+          ctx.globalAlpha = a; ctx.strokeStyle = color; ctx.lineWidth = w; ctx.stroke(); ctx.globalAlpha = 1;
+        };
+        for (let i = 1; i < pts.length; i++) {
+          if (pts[i][0] === pts[i - 1][0] + 1) seg.push(pts[i]); else { flush(); seg = [pts[i]]; }
+        }
+        flush();
+      };
+      for (const [d, pts] of runs) {
+        const a = alpha.get(d) || 0; if (a <= 0) continue;
+        pts.sort((p, q) => p[0] - q[0]);
+        line(pts, shade(d.color, .4), a * .75, 2);
+      }
+      // ground surface (top of everything)
+      const top = [];
+      for (let c = 0; c < NCOL; c++) {
+        const vis = cols[c].filter(g => g.alpha > 0);
+        if (vis.length) top.push([c, Math.min(...vis.map(g => g.y)) - LG / 2]);
+      }
+      if (top.length) line(top, '#4a3d31', .85, 2);
+    }
+
+    // blown-away letters
+    for (const b of blown) {
+      if (b.a <= 0) continue;
+      b.x += b.vx; b.y += b.vy; b.vy -= .012; b.rot += b.vr; b.a -= .005;
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot); ctx.globalAlpha = Math.max(0, b.a);
+      ctx.fillStyle = '#2b2620'; ctx.font = `17px ${FONT}`; ctx.fillText(b.ch, 0, 0); ctx.restore(); ctx.globalAlpha = 1;
+    }
+
+    // the sentence, riding on what it left behind
+    const v = ta.value, s0 = ta.selectionStart ?? v.length, s1 = ta.selectionEnd ?? v.length;
+    ctx.textBaseline = 'alphabetic';
+    for (let i = 0; i < v.length && i < NCOL; i++) {
+      const x = xcol(i), y = Y0 - Hr[i] - 8;
+      const slope = ((Hr[i + 1] ?? Hr[i]) - (Hr[i - 1] ?? Hr[i])) / (2 * COLW);
+      if (!revealed && i >= Math.min(s0, s1) && i < Math.max(s0, s1)) { ctx.fillStyle = 'rgba(156,59,42,.16)'; ctx.fillRect(x - COLW / 2, y - 26, COLW, 32); }
+      ctx.save(); ctx.translate(x, y); ctx.rotate(-Math.atan(slope) * .7);
+      ctx.fillStyle = '#2b2620'; ctx.font = `${fitFont(v[i], 30)}px ${FONT}`;
+      ctx.fillText(v[i], 0, 0); ctx.restore();
+    }
+    if (focused && !revealed && s0 === s1) {
+      // the caret hesitates with you: the longer you pause, the slower and fainter it blinks
+      const idle = now - lastAct;
+      const k = Math.max(0, Math.min(1, (idle - 1200) / 8000));
+      const ease = k * k * (3 - 2 * k);
+      const period = 1060 + ease * 2600;           // ~1s → ~3.7s
+      phase += dt / period;
+      if (phase % 1 < 0.57) {
+        const c = Math.min(NCOL, s0), hh = Hr[Math.min(NCOL - 1, c)] ?? 0;
+        ctx.globalAlpha = 1 - ease * 0.5;
+        ctx.fillStyle = '#9c3b2a'; ctx.fillRect(LEFT + c * COLW - 1, Y0 - hh - 34, 2, 32);
+        ctx.globalAlpha = 1;
+      }
+    }
+    if (!v.length && !revealed) { ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(43,38,32,.3)'; ctx.font = `22px ${FONT}`; ctx.fillText('Write a sentence…', LEFT + 4, Y0 - 12); }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // hover: what is buried here
+  cv.addEventListener('pointermove', e => {
+    if (!revealed) { tip.hidden = true; return; }
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * LW / r.width;
+    const col = cols[Math.floor((x - LEFT) / COLW)];
+    if (!col || !col.length) { tip.hidden = true; return; }
+    const ds = [...new Set(col.map(g => g.d))].reverse().slice(0, 7);
+    tip.textContent = 'Buried here:\n' + ds.map(d => d.time ? `(paused ~${Math.max(1, Math.round(d.secs))} s)` : d.text.trim()).join('\n');
+    const w = wrap.getBoundingClientRect();
+    tip.style.left = (e.clientX - w.left) + 'px'; tip.style.top = (e.clientY - w.top) + 'px'; tip.hidden = false;
+  });
+  cv.addEventListener('pointerleave', () => tip.hidden = true);
+
+  reset();
+})();
+</script>
+<script>
+// ---- space backdrop: starfield, Earth hanging above, the home planet's horizon below ----
+(() => {
+  const cv = document.getElementById('space'), g = cv.getContext('2d'), S = 3; // 1 backdrop pixel = 3 css px
+  let w, h, base, stars, R;
+  const hash = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n); };
+  const noise = (x, y) => { // smooth value noise
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+  const fbm = (x, y) => noise(x, y) * .55 + noise(x * 2.1, y * 2.1) * .3 + noise(x * 4.3, y * 4.3) * .15;
+  const lerp = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  function sphere(img, cx, cy, r, paint){
+    const d = img.data;
+    for (let y = Math.max(0, Math.floor(cy - r)); y < Math.min(h, cy + r); y++)
+      for (let x = Math.max(0, Math.floor(cx - r)); x < Math.min(w, cx + r); x++) {
+        const dx = (x - cx) / r, dy = (y - cy) / r, q = dx * dx + dy * dy;
+        if (q > 1) continue;
+        const z = Math.sqrt(1 - q), lit = Math.max(0, -dx * .45 - dy * .35 + z * .8); // light from upper-left
+        let c = paint(x, y, dx, dy, z);
+        const band = Math.floor(Math.min(1, .25 + lit) * 5) / 5;                         // stepped shading
+        c = c.map(v => Math.round(v * (.35 + band * .7)));
+        const edge = r * (1 - Math.sqrt(q)); if (edge < 2.5) c = lerp(c, [190, 215, 255], edge < 1.2 ? .55 : .3); // thin atmosphere rim
+        const i = (y * w + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+      }
+  }
+  function build(){
+    document.body.style.paddingTop = '';
+    const cw = document.documentElement.clientWidth;
+    R = Math.max(80, Math.min(220, cw * .2, innerHeight * .16));
+    document.body.style.paddingTop = Math.round(R * .72 + 14) + 'px';
+    cv.style.height = '0px'; const ch = Math.max(document.body.offsetHeight, innerHeight);
+    w = Math.ceil(cw / S); h = Math.ceil(ch / S);
+    cv.width = w; cv.height = h; cv.style.height = ch + 'px';
+    const img = g.createImageData(w, h), d = img.data;
+    // deep sky in a few stepped bands
+    const top = [16, 14, 34], bot = [36, 22, 52];
+    for (let y = 0; y < h; y++) {
+      const c = lerp(top, bot, Math.floor(y / h * 6) / 6);
+      for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; }
+    }
+    // Earth, half hidden above the top edge
+    const er = R / S, ex = w / 2, ey = -er * .28;
+    sphere(img, ex, ey, er, (x, y, dx, dy, z) => {
+      const u = dx / (z + .6) * 2.2 + 3, v = dy / (z + .6) * 2.2 + 7;
+      const land = fbm(u, v), cloud = fbm(u * 1.6 + 9, v * 2.6 + 2);
+      let c = land > .56 ? (land > .66 ? [150, 160, 96] : [92, 150, 82]) : (land > .5 ? [80, 140, 196] : [52, 104, 176]);
+      if (cloud > .6) c = lerp(c, [245, 248, 255], Math.min(1, (cloud - .6) * 6));
+      return c;
+    });
+    // the home planet: a wide horizon along the bottom
+    const pb = parseFloat(getComputedStyle(document.body).paddingBottom) || 120;
+    const pr = Math.max(w * .9, 260), px = w / 2, py = h - pb * .8 / S + pr;
+    sphere(img, px, py, pr, (x, y, dx, dy) => {
+      const b = fbm(x / 22, y / 7), crater = fbm(x / 9 + 40, y / 5 + 11);
+      let c = b > .55 ? [214, 132, 104] : b > .45 ? [190, 108, 98] : [160, 92, 104];
+      if (crater > .68) c = lerp(c, [110, 62, 80], .55);
+      return c;
+    });
+    g.putImageData(img, 0, 0);
+    base = g.getImageData(0, 0, w, h);
+    // stars only where the sky shows
+    stars = [];
+    for (let k = 0; k < w * h / 200; k++) {
+      const x = Math.floor(Math.random() * w), y = Math.floor(Math.random() * h);
+      const i = (y * w + x) * 4; if (d[i] + d[i + 1] + d[i + 2] > 140) continue; // over a planet
+      stars.push({ x, y, big: Math.random() < .08, ph: Math.random() * 6, sp: .5 + Math.random() * 2,
+        c: ['#ffffff', '#fff3c8', '#cfe0ff', '#ffd6e0'][Math.floor(Math.random() * 4)] });
+    }
+  }
+  function draw(now){
+    g.putImageData(base, 0, 0);
+    for (const s of stars) {
+      const t = .55 + .45 * Math.sin(now / 1000 * s.sp + s.ph);
+      g.globalAlpha = t; g.fillStyle = s.c; g.fillRect(s.x, s.y, 1, 1);
+      if (s.big && t > .7) { g.globalAlpha = t * .5; g.fillRect(s.x - 1, s.y, 3, 1); g.fillRect(s.x, s.y - 1, 1, 3); }
+    }
+    g.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(build, 150); });
+  build(); requestAnimationFrame(draw);
+  // the page can grow (details opened, etc.)
+  new ResizeObserver(() => { if (Math.abs(Math.max(document.body.offsetHeight, innerHeight) - cv.offsetHeight) > 4) { clearTimeout(rt); rt = setTimeout(build, 150); } }).observe(document.body);
+})();
+</script>
+<script src="../vendor/three.min.js"></script>
+<script src="objects.js"></script>
+<script>HesitateObjects.mount(document.getElementById('obj'), 'soil');</script>
+<script>if(self===top)document.getElementById('home').hidden=false;</script>
+</body>
+</html>

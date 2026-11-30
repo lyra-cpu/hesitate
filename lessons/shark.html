@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Not Knowing</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=VT323&display=swap">
+<style>
+  :root{--ink:#26303a;--soft:#4f5b66;--accent:#b8554a}
+  *{box-sizing:border-box}
+  html{background:#b9c6d1}
+  html,body{margin:0;color:var(--soft);font-family:"IBM Plex Sans",system-ui,sans-serif}
+  /* the whole lesson fits one window: header and bar keep their size, the stage takes what's left */
+  html,body{height:100%}
+  body{height:100dvh;display:flex;flex-direction:column;align-items:center;padding:14px 16px 12px;overflow:hidden;
+    background:radial-gradient(ellipse 65% 55% at 50% 50%,#e6ebef 0%,#cfd8df 50%,#b4c2ce 100%)}
+  header{width:min(900px,100%);flex:none}
+  body.standalone{padding-top:62px}
+  .num{letter-spacing:.18em;color:var(--accent);margin-bottom:4px}
+  h1{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;font-weight:700;letter-spacing:.02em;font-size:26px;margin:0 0 6px;color:var(--ink)}
+  .big{font-size:17px;line-height:1.45;font-weight:600;margin:2px 0 4px;max-width:640px;color:var(--ink)}
+  .small{font-size:13px;line-height:1.5;margin:0}
+  /* the stage: a low-poly 3D shark (canvas) with a flat overlay for the log and seats */
+  #stagebox{flex:1 1 0;min-height:0;width:100%;display:flex;justify-content:center;align-items:center}
+  #stage{position:relative;height:100%;aspect-ratio:760/610;max-width:100%}
+  #gl{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
+  #gl.hot{cursor:pointer}
+  #overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+  .card .lift{transition:transform .25s ease}
+  .card.now .lift{transform:translateY(-8px)}
+  .bar{width:min(900px,100%);flex:none;display:flex;justify-content:space-between;align-items:center;gap:14px;margin-top:4px;flex-wrap:wrap}
+  #cap{font-size:14px;line-height:1.6;min-height:1.6em;max-width:480px;color:var(--ink)}
+  /* grey bevelled metal buttons, each sunk in its own slot */
+  button,#home{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;font-size:14px;font-weight:600;padding:9px 20px;border-radius:3px;cursor:pointer;letter-spacing:.04em;
+    color:#f2f2ee;text-shadow:1px 1px 0 #1c1c1f;text-decoration:none;
+    background:linear-gradient(#7b7c80,#5f6064 55%,#545559);border:2px solid #1a1a1d;
+    box-shadow:inset 2px 2px 0 #a9aaae,inset -2px -2px 0 #36373a,0 0 0 3px #3b3c40,0 0 0 4px #8d8e93,3px 4px 0 4px rgba(0,0,0,.2)}
+  button:hover,#home:hover{background:linear-gradient(#88898d,#6b6c70 55%,#5f6064)}
+  button:active,#home:active{background:linear-gradient(#545559,#5f6064);transform:translate(1px,1px);
+    box-shadow:inset -2px -2px 0 #a9aaae,inset 2px 2px 0 #36373a,0 0 0 3px #3b3c40,0 0 0 4px #8d8e93}
+  button:disabled{opacity:.45;cursor:default;transform:none}
+  button.go{background:linear-gradient(#c97a68,#a95a4a 55%,#984d3f);border-color:#2a1410;text-shadow:1px 1px 0 #3d1a13;
+    box-shadow:inset 2px 2px 0 #e6a898,inset -2px -2px 0 #6b3226,0 0 0 3px #4a2a24,0 0 0 4px #b07a6e,3px 4px 0 4px rgba(0,0,0,.2)}
+  button.go:hover{background:linear-gradient(#d3867a,#b4665a 55%,#a3584a)}
+  .btns{display:flex;gap:16px;padding:4px}
+  @keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-4px,1px)}80%{transform:translate(3px,0)}}
+  .shake{animation:shake .4s}
+  .head-row{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+  .head-row > div{flex:1;min-width:0}
+  canvas.obj{width:90px!important;height:90px!important;flex:none;display:block;image-rendering:pixelated;background:transparent!important;margin:-10px 0 -20px}
+  .px{font-family:"VT323",monospace;font-size:18px;letter-spacing:.06em}
+  #home{position:absolute;left:max(20px,3vw);top:20px;z-index:2;font-size:13px;padding:7px 14px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<a id="home" href="../index.html" hidden>← Back to desk</a>
+<header>
+  <div class="head-row"><div>
+  <div class="num"><span class="px">lesson <span id="ln">3</span></span></div>
+  <h1>Shark · Not Knowing</h1>
+  <p class="big">You don’t know which one bites. Still want to press?</p>
+  <p class="small">Click a tooth to press it down. One of them bites. Press that one and the jaws snap shut.</p>
+  </div><canvas id="obj" class="obj" aria-hidden="true"></canvas></div>
+</header>
+
+<div id="stagebox"><div id="stage">
+  <canvas id="gl" aria-label="a low-poly shark with its mouth open"></canvas>
+  <svg id="overlay" viewBox="0 0 760 610" aria-hidden="true">
+    <g id="log" font-family="VT323, monospace"></g>
+    <g id="cards"></g>
+  </svg>
+</div></div>
+
+<div class="bar">
+  <div id="cap"></div>
+  <div class="btns"><button id="native">Watch the natives play</button><button id="again" class="go">Start game</button></div>
+</div>
+
+<script src="../vendor/three.min.js"></script>
+<script>
+(() => {
+  const NS = 'http://www.w3.org/2000/svg', NL = 9, NU = 9, N = NL + NU, SEATS = 5;
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const $ = id => document.getElementById(id);
+  const logG = $('log'), cardsG = $('cards'), stage = $('stage'), cap = $('cap'), nativeBtn = $('native'), againBtn = $('again'), gl = $('gl');
+  const report = d => { if (parent !== window) parent.postMessage(d, '*'); };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const INK = '#26303a', RED = '#b8554a';
+
+  // ================= the low-poly shark =================
+  const C = { blue: '#3e6f93', dark: '#335d7c', belly: '#e9e3d6', gum: '#c9737a', mouth: '#6b2a2a', tooth: '#f8f4ea', toothDone: '#a7a094', bite: '#c4553f', eye: '#1f1a16' };
+  const mat = c => new THREE.MeshPhongMaterial({ color: c, flatShading: true, shininess: 0, side: THREE.DoubleSide });
+  const M = (geo, c) => new THREE.Mesh(geo, mat(c));
+  const renderer = new THREE.WebGLRenderer({ canvas: gl, alpha: true, antialias: false });
+  renderer.setPixelRatio(.5);   // chunky pixels, same as the little spinning objects
+  const scene = new THREE.Scene();
+  scene.add(new THREE.AmbientLight(0xffffff, .62));
+  const dl = new THREE.DirectionalLight(0xffffff, .75); dl.position.set(2, 3, 2.5); scene.add(dl);
+  const cam = new THREE.PerspectiveCamera(30, 760 / 610, .1, 60);
+  cam.position.set(0, 2.1, 8.6); cam.lookAt(0, -.15, 0);
+
+  const shark = new THREE.Group(); scene.add(shark);
+  // body trailing away behind the head, with fins and tail, so it reads as a whole shark
+  const body = M(new THREE.SphereGeometry(1, 8, 6), C.blue); body.scale.set(1.15, .85, 2.1); body.position.set(0, .05, -3.0); shark.add(body);
+  const dorsal = M(new THREE.ConeGeometry(.38, 1.1, 3), C.dark); dorsal.position.set(0, 1.0, -2.9); dorsal.rotation.x = -.45; shark.add(dorsal);
+  const tail = M(new THREE.ConeGeometry(.3, 1.3, 3), C.dark); tail.position.set(0, .55, -5.1); tail.rotation.x = -1; shark.add(tail);
+  for (const s of [-1, 1]) {
+    const fin = M(new THREE.ConeGeometry(.28, 1.3, 3), C.dark); fin.position.set(s * 1.4, -.45, -1.6); fin.rotation.set(.5, 0, s * 2.1); shark.add(fin);
+  }
+
+  // jaws: two half-domes hinged at the back of the head
+  const HW = 1.35, HD = 1.5;                              // half width / depth of the head
+  const lower = new THREE.Group(); shark.add(lower);
+  const lowerShell = M(new THREE.SphereGeometry(1, 10, 4, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), C.belly);
+  lowerShell.scale.set(HW, .7, HD); lower.add(lowerShell);
+  const tongue = M(new THREE.CircleGeometry(1, 10), C.mouth); tongue.rotation.x = -Math.PI / 2; tongue.scale.set(HW * .9, HD * .9, 1); tongue.position.y = .01; lower.add(tongue);
+  const lgum = M(new THREE.TorusGeometry(1, .07, 3, 14, Math.PI), C.gum); lgum.rotation.x = -Math.PI / 2; lgum.scale.set(HW * .9, HD * .9, 1); lgum.position.y = .03; lower.add(lgum);
+
+  // the throat: a dark back wall so you look into the mouth, not through it
+  const throat = M(new THREE.SphereGeometry(1, 8, 5), C.mouth); throat.scale.set(HW * .85, .55, .45); throat.position.set(0, .05, -HD * .7); shark.add(throat);
+  const hinge = new THREE.Group(); hinge.position.set(0, 0, -HD * .85); shark.add(hinge);
+  const upper = new THREE.Group(); upper.position.set(0, 0, HD * .85); hinge.add(upper);
+  const upperShell = M(new THREE.SphereGeometry(1, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), C.blue);
+  upperShell.scale.set(HW, .95, HD); upper.add(upperShell);
+  const roof = M(new THREE.CircleGeometry(1, 10), C.mouth); roof.rotation.x = Math.PI / 2; roof.scale.set(HW * .9, HD * .9, 1); roof.position.y = -.01; upper.add(roof);
+  const ugum = M(new THREE.TorusGeometry(1, .07, 3, 14, Math.PI), C.gum); ugum.rotation.x = -Math.PI / 2; ugum.scale.set(HW * .9, HD * .9, 1); ugum.position.y = -.03; upper.add(ugum);
+  for (const s of [-1, 1]) {
+    const eye = M(new THREE.SphereGeometry(.13, 5, 4), C.eye); eye.position.set(s * 1.12, .5, .5); upper.add(eye);
+    const glint = M(new THREE.SphereGeometry(.04, 4, 3), '#ffffff'); glint.position.set(s * 1.2, .56, .58); upper.add(glint);
+  }
+  const OPEN = -.62;                                      // how far the mouth hangs open
+  hinge.rotation.x = OPEN;
+
+  // teeth: little faceted cones along the front rim of each jaw
+  let teeth = [];
+  function buildTeeth(){
+    teeth.forEach(t => t.mesh.parent.remove(t.mesh)); teeth = [];
+    const rim = (parent, n, up) => {
+      for (let i = 0; i < n; i++) {
+        const a = .18 * Math.PI + i * (.64 * Math.PI) / (n - 1);   // front half of the rim
+        const m = M(new THREE.ConeGeometry(.1, .34, 4), C.tooth);
+        m.position.set(Math.cos(a) * HW * .88, up ? .17 : -.17, Math.sin(a) * HD * .88);
+        if (!up) m.rotation.x = Math.PI;
+        m.userData.k = teeth.length; parent.add(m);
+        teeth.push({ mesh: m, up, pressed: false, base: m.position.y });
+      }
+    };
+    rim(lower, NL, true); rim(upper, NU, false);
+  }
+
+  // ---------- sizing, picking, animation ----------
+  function resize(){ const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+  addEventListener('resize', resize); new ResizeObserver(resize).observe(stage); resize();
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+  let hover = null;
+  function pick(e){
+    const r = gl.getBoundingClientRect();
+    ptr.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ptr, cam);
+    const hit = ray.intersectObjects(teeth.filter(t => !t.pressed).map(t => t.mesh))[0];
+    return hit ? hit.object.userData.k : null;
+  }
+  const myTurn = () => !over && !native && turn === me;
+  gl.addEventListener('pointermove', e => { hover = myTurn() ? pick(e) : null; gl.classList.toggle('hot', hover != null); });
+  gl.addEventListener('pointerleave', () => { hover = null; gl.classList.remove('hot'); });
+  gl.addEventListener('click', e => { if (!myTurn()) return; const k = pick(e); if (k != null) press(k); });
+
+  // ================= seats and log (flat overlay) =================
+  const SEAT_POS = [[70, 470, -4], [210, 545, 2], [380, 572, -1], [550, 545, 3], [690, 470, -2]];
+  const seats = SEAT_POS.map(([x, y, r]) => {
+    const g = el('g', { class: 'card', transform: `translate(${x} ${y}) rotate(${r})` }, cardsG);
+    const lift = el('g', { class: 'lift' }, g);
+    const body = el('rect', { x: -44, y: -32, width: 88, height: 64, rx: 1 }, lift);
+    el('line', { x1: -36, y1: -16, x2: 36, y2: -16, stroke: '#c6b9a2', 'stroke-width': 1 }, lift);
+    const num = el('text', { x: 0, y: 14, 'text-anchor': 'middle', 'font-family': 'VT323, monospace', 'font-size': 36 }, lift);
+    const sub = el('text', { x: 0, y: 28, 'text-anchor': 'middle', 'font-family': 'VT323, monospace', 'font-size': 15 }, lift);
+    const tag = el('text', { x: -36, y: -20, 'font-family': 'VT323, monospace', 'font-size': 12, fill: '#8a7f6e' }, lift);
+    return { g, body, num, sub, tag, last: null };
+  });
+
+  // ================= the game =================
+  let bite, over = true, log = [], turn = -1, turnAt = 0, me = null, loser = null, native = false, game = 0;
+  const who = k => k === me ? 'You' : '#' + (k + 1);
+  function paintSeats(){
+    seats.forEach((c, k) => {
+      const now = turn === k && !over, lost = loser === k;
+      c.g.classList.toggle('now', now);
+      c.body.setAttribute('fill', now ? '#fffaf0' : '#ece5d6');
+      c.body.setAttribute('stroke', lost ? RED : now ? '#3e6f93' : '#9a917f');
+      c.body.setAttribute('stroke-width', lost || now ? 3 : 1.5);
+      c.g.style.opacity = me == null || now || lost || over ? 1 : .75;
+      c.tag.textContent = 'SEAT ' + (k + 1);
+      c.num.textContent = me == null ? '—' : k === me ? 'YOU' : k + 1;
+      c.num.setAttribute('fill', '#2a2622'); c.num.setAttribute('font-size', k === me ? 28 : 34);
+      c.sub.setAttribute('fill', lost ? RED : '#5d554b');
+      c.sub.textContent = lost ? 'BITTEN' : c.last == null ? '' : c.last.toFixed(1) + 's';
+    });
+  }
+  function drawLog(){
+    logG.innerHTML = '';
+    const live = over || turn < 0 ? null : (performance.now() - turnAt) / 1000;
+    const dots = '.'.repeat(1 + Math.floor(performance.now() / 400) % 3);
+    const nRows = Math.min(8, log.length + (live == null ? 0 : 1));
+    el('rect', { x: 8, y: 6, width: 150, height: 50 + nRows * 26, fill: '#f6f2ea', 'fill-opacity': .9, stroke: '#9a917f', 'stroke-width': 1.5 }, logG);
+    el('text', { x: 18, y: 36, 'font-size': 28, fill: INK }, logG).textContent = 'hesitating' + (live == null ? '' : dots);
+    el('line', { x1: 16, y1: 44, x2: 150, y2: 44, stroke: INK, 'stroke-width': 2 }, logG);
+    const rows = log.map(e => [`${who(e.k)}  ${e.t.toFixed(1)}s`, e.bite, false, e.k === me]);
+    if (live != null) rows.push([`${who(turn)}  ${live.toFixed(1)}s ${dots}`, false, true, turn === me]);
+    rows.slice(-8).forEach(([txt, bite, isLive, mine], i) => {
+      const y = 74 + i * 26;
+      el('text', { x: 20, y, 'font-size': 22, fill: bite ? RED : INK, opacity: isLive ? .55 : mine ? 1 : .75 }, logG).textContent = txt + (bite ? '  BITE' : '');
+      el('line', { x1: 18, y1: y + 6, x2: 148, y2: y + 6, stroke: INK, 'stroke-opacity': .18, 'stroke-width': 1 }, logG);
+    });
+  }
+  function press(i){
+    const t = teeth[i], k = turn, secs = (performance.now() - turnAt) / 1000;
+    t.pressed = true; t.color = C.toothDone; hover = null; gl.classList.remove('hot');
+    seats[k].last = secs;
+    log.push({ k, t: secs, bite: i === bite });
+    if (i === bite) return snap(k);
+    if (teeth.filter(x => !x.pressed).length === 1) return finish(null);
+    nextTurn();
+  }
+  function snap(k){
+    over = true; loser = k; paintSeats();
+    jawTarget = 0;                                        // clamp shut
+    setTimeout(() => stage.classList.add('shake'), 120);
+    setTimeout(() => { jawTarget = OPEN; finish(k); }, 1300);
+  }
+  function finish(k){
+    over = true; loser = k; paintSeats();
+    teeth[bite].color = C.bite;
+    nativeBtn.disabled = false; againBtn.hidden = false;
+    if (native) { cap.textContent = 'I knew which one it was, so I pressed them all at once. Not fun at all.'; againBtn.textContent = 'Your turn'; return; }
+    const mine = log.filter(e => e.k === me).map(e => e.t);
+    const head = k === me ? 'It bit you. ' : `It bit ${who(k)}. `;
+    report({ lesson: 'shark', longestPause: mine.length ? Math.max(...mine) : 0, pressed: mine.length });
+    cap.textContent = `${head}Turns out, not knowing is the fun part.`;
+    againBtn.textContent = 'Play again';
+  }
+  async function nextTurn(){
+    turn = (turn + 1) % SEATS; turnAt = performance.now(); paintSeats();
+    if (turn === me && !native) { cap.textContent = 'Your turn.'; return; }
+    cap.textContent = `${who(turn)} is thinking…`;
+    const g = game, left = teeth.filter(t => !t.pressed);
+    let ms;
+    if (native) ms = 120;
+    else {
+      // the others hesitate too, and more as the safe teeth run out
+      const danger = 1 - (left.length - 1) / (N - 1);
+      ms = (rand(.5, 1.8) + danger * rand(.5, 2.5) + (Math.random() < .15 ? rand(1.5, 3.5) : 0)) * 1000;
+    }
+    await wait(ms);
+    if (g !== game || over) return;
+    const pool = native ? left.filter(t => teeth.indexOf(t) !== bite) : left;
+    press(teeth.indexOf(pool[Math.floor(Math.random() * pool.length)]));
+  }
+  function start(asNative){
+    game++; native = asNative; over = false; loser = null; log = [];
+    jawTarget = OPEN; stage.classList.remove('shake');
+    buildTeeth(); bite = Math.floor(Math.random() * N);
+    me = native ? -1 : Math.floor(Math.random() * SEATS);
+    seats.forEach(s => s.last = null);
+    againBtn.hidden = true; nativeBtn.disabled = native;
+    turn = -1; paintSeats();
+    cap.textContent = native ? 'Five natives take turns.' : `You’re in seat ${me + 1}.`;
+    const g = game, first = Math.floor(Math.random() * SEATS);
+    setTimeout(() => { if (g === game && !over) { turn = (first + SEATS - 1) % SEATS; nextTurn(); } }, 1200);
+  }
+
+  // ---------- render loop ----------
+  let jawTarget = OPEN, t0 = performance.now();
+  function frame(now){
+    const dt = Math.min(50, now - t0); t0 = now;
+    hinge.rotation.x += (jawTarget - hinge.rotation.x) * Math.min(1, dt / (jawTarget === 0 ? 40 : 160));
+    shark.rotation.y = Math.sin(now / 2600) * .12;       // a slow, calm sway
+    shark.position.y = Math.sin(now / 1100) * .05;
+    teeth.forEach((t, k) => {
+      const sink = t.pressed ? -.16 : (hover === k ? .05 : 0);
+      const target = t.base + (t.up ? sink : -sink);
+      t.mesh.position.y += (target - t.mesh.position.y) * .25;
+      t.mesh.material.color.set(t.color || (hover === k ? '#ffffff' : C.tooth));
+    });
+    renderer.render(scene, cam);
+    drawLog();
+    requestAnimationFrame(frame);
+  }
+
+  nativeBtn.addEventListener('click', () => start(true));
+  againBtn.addEventListener('click', () => start(false));
+  const ln = new URLSearchParams(location.search).get('n');
+  if (ln) $('ln').textContent = ln;
+  // waiting room: the shark idles with its mouth open until you start
+  buildTeeth(); paintSeats();
+  cap.textContent = 'Five seats. One tooth bites.';
+  requestAnimationFrame(frame);
+})();
+</script>
+<script src="objects.js"></script>
+<script>HesitateObjects.mount(document.getElementById('obj'), 'shark');</script>
+<script>if(self===top){document.getElementById('home').hidden=false;document.body.classList.add('standalone')}</script>
+</body>
+</html>
