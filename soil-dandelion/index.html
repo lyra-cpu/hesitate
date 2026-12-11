@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hesitate · 土与蒲公英</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, curious, no exclamation
+   IDEA a sentence planted in soil; what you deleted becomes its roots
+   PICTURE soil window below, dandelion grown from the sentence above
+   COLOUR paper sky, grey soil, riso-coloured strata, ink dandelion
+   TYPE Courier Prime for UI, Roboto Flex (variable wght/wdth) for the sentence; LAYOUT draggable ground line splits sky / soil */
+:root{color-scheme:light dark;--paper:light-dark(#f3f0e8,#1c1b19);--soil:light-dark(#d6d3cc,#3a3833);--ink:light-dark(#1b1b1b,#ece8de);--skyH:50vh}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font:16px/1.5 "Courier Prime","Courier New",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#sky{position:fixed;inset:0 0 auto 0;height:var(--skyH)}
+#title{position:absolute;left:24px;top:16px;font-size:14px;opacity:.7}
+#toggles{margin-top:6px;display:flex;gap:8px;flex-wrap:wrap}
+#toggles button{margin:0!important}
+#hint{position:absolute;right:24px;top:16px;max-width:44ch;text-align:right;font-size:14px;line-height:1.55;opacity:.85}
+#ground{position:fixed;left:0;right:0;top:calc(var(--skyH) - 10px);height:20px;cursor:ns-resize;z-index:5;touch-action:none}
+#ground::before{content:"";position:absolute;left:0;right:0;top:7px;height:6px;background:repeating-linear-gradient(90deg,var(--ink) 0 6px,transparent 6px 12px)}
+#ground span{position:absolute;right:16px;top:-16px;font-size:13px;opacity:.55}
+#soil{position:fixed;left:0;right:0;top:var(--skyH);bottom:0;background:var(--soil);overflow-y:auto}
+#inner{position:relative;min-height:100%;padding:28px 48px 140px}
+#line{position:relative;font-size:26px;line-height:40px;min-height:40px;white-space:pre;cursor:text;transition:opacity .8s}
+#line.gone{opacity:.22}
+#line .c{display:inline-block}
+/* the sentence is set in Roboto Flex: the more a word was hesitated over, the heavier and wider it gets */
+#line{font-family:"Roboto Flex","Courier Prime",sans-serif;font-optical-sizing:auto}
+#caret{display:inline-block;width:2px;height:28px;margin-right:-2px;background:var(--ink);vertical-align:-5px}
+#ph{opacity:.4}
+#ta{position:absolute;left:48px;top:28px;width:2px;height:40px;opacity:0;border:0;padding:0;resize:none;font-size:16px}
+#strata{position:relative;margin-top:12px}
+.cell{position:absolute;font-size:13px;line-height:18px;text-align:center;overflow:hidden;color:#1b1b1b}
+.cell.pause{background:repeating-linear-gradient(90deg,#9a978f 0 2px,#b5b2ab 2px 4px)}
+.cell.rev{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.6)}
+#roots{position:absolute;left:0;top:-14px;overflow:visible;pointer-events:none}
+#legend{position:fixed;left:48px;bottom:16px;font-size:13px;opacity:.7;z-index:4;max-width:calc(100% - 440px)}
+#legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin:0 4px 0 12px}
+#bar{position:fixed;right:20px;bottom:14px;display:flex;gap:10px;z-index:6}
+#bar button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:pointer}
+#bar button:active{transform:translate(2px,2px);box-shadow:none}
+#bar button:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+#bar button:disabled{cursor:default;box-shadow:none;opacity:.6}
+#meter{align-self:center;width:72px;height:8px;border:1.5px solid var(--ink);position:relative;overflow:hidden}
+#meter i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink)}
+#meter b{position:absolute;top:0;bottom:0;width:1.5px;background:#e8857f}
+#air{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#tip{position:fixed;z-index:7;background:var(--paper);border:1.5px solid var(--ink);padding:8px 12px;font-size:14px;line-height:1.5;pointer-events:none;display:none;max-width:260px}
+@media(max-width:600px){#hint{left:24px;top:96px;text-align:left}#legend{display:none}#inner{padding:24px 20px 140px}#ta{left:20px}}
+</style>
+<div id="sky"><div id="title">hesitate · 土与蒲公英<div id="toggles"><button id="blk" style="font:inherit;font-size:13px;min-height:32px;padding:0 10px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer">种子：多边形 · 换成字符</button></div></div><div id="hint"></div></div>
+<div id="ground" title="拖动地面"><span>↕ 拖动地面</span></div>
+<div id="soil"><div id="inner">
+  <textarea id="ta" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="在土里写一句话"></textarea>
+  <div id="line"></div>
+  <div id="strata"></div>
+</div></div>
+<div id="legend">吹走后的形状　● 没犹豫　▲ 1　■ 2　⬟ 3　✦ 4　✶ 5　✷ 6+　·　花冠上一个小圆圈 = 犹豫一次</div>
+<div id="bar"><span id="meter" hidden title="气息"><i></i><b></b></span><button id="mic" hidden>打开麦克风</button><button id="blow" hidden>按住吹气</button><button id="again" hidden>再写一句</button><button id="send">写完了 →</button></div>
+<canvas id="air"></canvas>
+<div id="tip"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const ta=$('#ta'),line=$('#line'),strata=$('#strata'),hint=$('#hint'),cv=$('#air'),ctx=cv.getContext('2d'),tip=$('#tip');
+const PAL=['#e79bbf','#7fb0da','#efd35a','#86c69b','#ef9f74','#a596cc','#6fc0bf','#e8857f'];
+const seg=(window.Intl&&Intl.Segmenter)?new Intl.Segmenter('zh',{granularity:'word'}):null;
+const esc=c=>c.replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
+const GAP=1;
+let S,composing=false,skyH=Math.round(innerHeight*0.5),W=0,H=0,DPR=1,cw=16,held=false,ptrHeld=false,last=performance.now();
+const HINT={
+ write:'在土里写一句话。删掉的字会沉到它原来的位置下面。<br>写完了，点右下角。',
+ grow:'它从土里长出来了。',
+ blow:'对着麦克风吹它，或者按住空格键（或「按住吹气」）。<br>犹豫得越久的词，越难吹走。',
+ done:'都发出去了。点一颗种子，看看它带着什么。'};
+
+function reset(){
+ S={text:'',slots:[],vis:[],layers:[],roots:null,burst:-1,lastDel:false,lastKey:0,pendPause:0,phase:'write',seeds:[],t:0,stem:null};
+ ta.value='';line.classList.remove('gone');
+ $('#send').hidden=false;$('#again').hidden=true;$('#blow').hidden=true;$('#mic').hidden=true;$('#meter').hidden=true;tip.style.display='none';
+ setHint('write');render();ta.focus();
+}
+function setHint(k,extra){hint.innerHTML=HINT[k]+(extra?'<br>'+extra:'')}function setSky(h){skyH=Math.max(110,Math.min(innerHeight-110,h));document.documentElement.style.setProperty('--skyH',skyH+'px')}
+function size(){DPR=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);setSky(skyH);
+ const m=document.createElement('span');m.textContent='MMMMMMMMMM';m.style.cssText='font-size:26px;position:absolute;visibility:hidden';line.appendChild(m);cw=m.offsetWidth/10;m.remove()}
+
+function words(t){
+ if(seg)return [...seg.segment(t)].filter(x=>x.isWordLike).map(x=>({w:x.segment,i:x.index,len:x.segment.length}));
+ const o=[];t.replace(/\S+/g,(m,i)=>{o.push({w:m,i,len:m.length})});return o;
+}
+/* w (0–1 hesitation) -> font axes. font-weight is set too so Chinese (system fallback font, no variable axes) still gets heavier */
+const FONT={wght:[280,900],wdth:[88,151],style(w){const g=Math.round(this.wght[0]+(this.wght[1]-this.wght[0])*w),d=(this.wdth[0]+(this.wdth[1]-this.wdth[0])*w).toFixed(1);
+  return `font-variation-settings:'wght' ${g},'wdth' ${d};font-weight:${g}`}};
+/* positions are slots, not character indices, so editing mid-sentence never shifts what happened elsewhere.
+   slot = {ch, cols (deleted letters that sank here, newest first), pause (seconds of pausing before it), pauseN (how many pauses)}.
+   deleting a letter leaves its slot as a ghost (ch:null) at the same spot; typing there again fills the ghost.
+   every deleted letter gets a kind:
+     back     来回  the same letter was typed again in that spot (compared with the most recent letter deleted there)
+     change   改口  a different letter was typed in that spot
+     withdraw 收回  the spot stayed empty until sending (still-unsorted deletions become withdraw on send;
+                    while writing they show as withdraw)
+   S.vis = the visible slots, S.vis[i] <-> S.text[i] */
+const newSlot=ch=>({ch,cols:[],pause:0,pauseN:0});
+const KINDS=['back','change','withdraw'];
+
+/* hesitation index per word = deleted letters + pauses, added straight, no weights.
+   every slot with deletions or pauses belongs to the nearest word (spaces and spots past the end included;
+   a ghost counts as sitting in the gap before the next visible letter, ties go to the earlier word).
+   lvl = min(6, index) shapes the colour block; w = min(1, index/6) is only for type weight and how long it takes to blow away */
+function wordStats(ws){
+ const st=ws.map(()=>({del:0,back:0,change:0,withdraw:0,pn:0,ps:0,layers:new Map(),slots:[]}));
+ if(ws.length){let vi=0;
+  S.slots.forEach(sl=>{
+   const x=sl.ch!=null?vi:vi-.5;if(sl.ch!=null)vi++;
+   if(!sl.cols.length&&!sl.pauseN)return;
+   let b=0,bd=1e9;ws.forEach((o,k)=>{const e=o.i+o.len-1,d=x<o.i?o.i-x:x>e?x-e:0;if(d<bd){bd=d;b=k}});
+   const s=st[b];s.slots.push(sl);s.pn+=sl.pauseN;s.ps+=sl.pause;
+   sl.cols.forEach(c=>{s.del++;s[c.kind||'withdraw']++;s.layers.set(c.L,(s.layers.get(c.L)||0)+1)});
+  });}
+ st.forEach(s=>{
+  s.idx=s.del+s.pn;s.lvl=Math.min(6,s.idx);s.w=Math.min(1,s.idx/6);
+  /* base shape = whichever of back / change / withdraw / pause happened most (ties: in that order) */
+  let f=['back',s.back];[['change',s.change],['withdraw',s.withdraw],['pause',s.pn]].forEach(o=>{if(o[1]>f[1])f=o});s.fam=f[0];
+  /* colour = the layer this word lost the most letters to; pause-only words take the pause grey */
+  let bl=null,bn=0;s.layers.forEach((n,L)=>{if(n>bn){bn=n;bl=L}});s.color=bl?bl.color:'#a5a29b';
+ });
+ return st;
+}
+
+/* ---------- writing ---------- */
+function addDel(sl,ch){const k={type:'del',ch,slot:sl,color:PAL[S.burst%PAL.length],kind:null,L:S.layers[0]};sl.cols.unshift(k);S.layers[0].chars.push(k)}
+function onInput(){
+ if(S.phase!=='write'){ta.value=S.text;return}
+ const nv=ta.value,ov=S.text;let p=0,s=0;
+ while(p<ov.length&&p<nv.length&&ov[p]===nv[p])p++;
+ while(s<ov.length-p&&s<nv.length-p&&ov[ov.length-1-s]===nv[nv.length-1-s])s++;
+ const del=ov.slice(p,ov.length-s),ins=nv.slice(p,nv.length-s),V=S.vis;
+ let pz=0,pauseSlot=null;
+ if(S.pendPause>0&&(del||ins)){pz=S.pendPause;S.pendPause=0;S.layers.unshift({type:'pause',sec:pz,seed:Math.random()*9})}
+ if(del){if(!S.lastDel||!S.layers[0]||S.layers[0].type!=='del'){S.burst++;S.layers.unshift({type:'del',color:PAL[S.burst%PAL.length],chars:[],seed:Math.random()*9})}
+  for(let k=del.length-1;k>=0;k--){addDel(V[p+k],del[k]);V[p+k].ch=null}
+  pauseSlot=V[p];S.lastDel=true}
+ if(ins){
+  /* the gap at visible position p: right after the visible slot p-1; ghosts sitting there are filled first */
+  const NV=S.slots.filter(x=>x.ch!=null);let j=p>0?S.slots.indexOf(NV[p-1])+1:0;
+  for(let k=0;k<ins.length;k++,j++){
+   if(j<S.slots.length&&S.slots[j].ch==null){const sl=S.slots[j],kd=sl.cols[0]&&sl.cols[0].ch===ins[k]?'back':'change';
+    sl.cols.forEach(c=>{if(!c.kind)c.kind=kd});sl.ch=ins[k]}
+   else S.slots.splice(j,0,newSlot(ins[k]));
+   if(!pauseSlot)pauseSlot=S.slots[j];
+  }
+  S.lastDel=false}
+ if(pz&&pauseSlot){pauseSlot.pause+=pz;pauseSlot.pauseN++}
+ S.vis=S.slots.filter(x=>x.ch!=null);S.text=nv;render();
+}
+/* caret mirroring (from lessons/strata.html): the longer you pause, the slower and fainter the caret blinks */
+let lastAct=performance.now(),cphase=0;
+const touch=()=>{lastAct=performance.now();cphase=0};
+function caretTick(now,dt){
+ const c=document.getElementById('caret');if(!c)return;
+ const k=Math.max(0,Math.min(1,(now-lastAct-1200)/8000)),ease=k*k*(3-2*k);
+ cphase+=dt*1000/(1060+ease*2600);
+ c.style.opacity=cphase%1<.57?(1-ease*.5).toFixed(2):'0';
+}
+ta.addEventListener('compositionstart',()=>composing=true);
+ta.addEventListener('compositionend',()=>{composing=false;onInput()});
+ta.addEventListener('input',()=>{touch();composing?renderLine():onInput()});
+ta.addEventListener('keydown',e=>{
+ touch();
+ if(e.key==='Enter'){e.preventDefault();return}
+ const now=performance.now();
+ if(S.lastKey&&S.text.length&&now-S.lastKey>1400)S.pendPause=(now-S.lastKey)/1000;
+ S.lastKey=now;
+});
+['keyup','click','select'].forEach(ev=>ta.addEventListener(ev,()=>{if(S.phase==='write'){renderLine();if(ev!=='keyup')touch()}}));
+$('#soil').addEventListener('pointerdown',()=>{if(S.phase==='write')setTimeout(()=>ta.focus(),0)});
+
+function renderLine(){
+ const t=composing?ta.value:S.text,wt=new Array(t.length).fill(0);
+ const ws=words(S.text),st=wordStats(ws);
+ ws.forEach((o,k)=>{for(let i=o.i;i<o.i+o.len&&i<t.length;i++)wt[i]=st[k].w});
+ const car=S.phase==='write'?ta.selectionStart:-1;let h='';
+ for(let i=0;i<=t.length;i++){
+  if(i===car)h+='<span id="caret"></span>';
+  if(i<t.length)h+=`<span class="c" style="${FONT.style(wt[i])}">${t[i]===' '?'&nbsp;':esc(t[i])}</span>`;
+ }
+ if(!t.length)h+='<span id="ph">在这里写一句话……</span>';
+ line.innerHTML=h;
+}
+/* strata edges are a pixel staircase (after the pixel landscape poster): a step path over the snapped boundary */
+function edgePath(a,N,STEP,rev){
+ const f=v=>v.toFixed(1),X=(N-1)*STEP;let s;
+ if(!rev){s='M0 '+f(a[0]);for(let j=1;j<N;j++)if(a[j]!==a[j-1])s+=` H${j*STEP} V${f(a[j])}`;return s+` H${X}`}
+ s=` L${X} ${f(a[N-1])}`;for(let j=N-1;j>0;j--)if(a[j]!==a[j-1])s+=` H${j*STEP} V${f(a[j-1])}`;return s+' H0';
+}
+/* riso grain: fractal noise turned into a speckle mask that knocks small holes out of the ink */
+const RISO_FILTER=`<filter id="riso" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -6 4.3" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>`;
+function renderStrata(){
+ const sp=line.querySelectorAll('.c'),n=sp.length;
+ const lastR=n?sp[n-1].offsetLeft+sp[n-1].offsetWidth:0;
+ /* where each slot sits: a visible slot under its letter; a run of ghosts starts at the gap and spreads right, one cell each.
+    _vi is the slot's position in letters, used to find the nearest word */
+ let vi=0,run=0;
+ S.slots.forEach(sl=>{
+  if(sl.ch!=null){const e=sp[vi];sl._x=e?e.offsetLeft:lastR+run*cw;sl._w=e?e.offsetWidth:cw;sl._vi=vi;vi++;run=0}
+  else{sl._x=(vi<n?sp[vi].offsetLeft:lastR)+run*cw;sl._w=cw;sl._vi=vi+run;run++}
+ });
+ /* each layer = one continuous curved band across the soil; newest on top pushes older ones down;
+    wherever letters were deleted the band swells, so repeated deletions at one spot pile into a mound */
+ const STEP=4,Wd=Math.max(strata.clientWidth,lastR+160),N=Math.ceil(Wd/STEP)+1;
+ /* top/bot = the smooth boundaries; dtop/dbot = what is drawn, snapped to an 8×3 px grid,
+    each layer at least one row thick so none disappears */
+ const QX=8,QY=3,per=QX/STEP;
+ let top=new Float32Array(N),dtop=new Float32Array(N),fills='',lines='',texts='';
+ S.layers.forEach(L=>{
+  /* a pause band is as thick as the pause was long: 1.2 px per second (at least one 3 px row, at most 18 px),
+     with only a slight wobble so its width still reads as time */
+  /* pause bands: 0.6 px per second, at most 9 px, and no forced minimum row when snapping:
+     a short pause is a thin broken grey line, only a long one becomes a solid band
+     (typing Chinese pauses at nearly every word, so they must stay thin) */
+  const pz=L.type==='pause',th=new Float32Array(N),base=pz?Math.min(9,L.sec*.6):2.5,wob=pz?.4:1;
+  for(let j=0;j<N;j++){const x=j*STEP;th[j]=base*(1+wob*(.35*Math.sin(x/61+L.seed)+.15*Math.sin(x/23+L.seed*2)))}
+  /* back swells highest, change less, withdraw (and not-yet-sorted) least */
+  if(L.type==='del')L.chars.forEach(c=>{const x=c.slot._x,w=c.slot._w;c.cx=x+w/2;const amp=c.kind==='back'?22:c.kind==='change'?17:11,sg=Math.max(9,w*.85);
+   for(let j=0;j<N;j++){const d=(j*STEP-c.cx)/sg;th[j]+=amp*Math.exp(-d*d/2)}});
+  const bot=top.map((v,j)=>v+th[j]);
+  const dbot=new Float32Array(N);
+  for(let j0=0;j0<N;j0+=per){const j1=Math.min(N,j0+per);let s=0;for(let j=j0;j<j1;j++)s+=bot[j];
+   /* snap to the grid; deletion layers keep at least one row so their letters have somewhere to sit,
+      pause layers may vanish in places. snapping follows the real boundary, so pushed rows don't pile up */
+   const q=Math.max(dtop[j0]+(pz?0:QY),Math.round(s/(j1-j0)/QY)*QY);for(let j=j0;j<j1;j++)dbot[j]=q}
+  const d=edgePath(dtop,N,STEP,false)+edgePath(dbot,N,STEP,true)+'Z';
+  fills+=L.type==='pause'?`<path d="${d}" fill="url(#pz)"/>`:`<path d="${d}" fill="${L.color}" fill-opacity=".72"/>`;
+  lines+=`<path d="${edgePath(dbot,N,STEP,false)}" fill="none" stroke="rgba(0,0,0,.22)" stroke-width=".8"/>`;
+  if(L.type==='del')L.chars.forEach(c=>{const j=Math.min(N-1,Math.round(c.cx/STEP));c.cy=(dtop[j]+dbot[j])/2;
+   /* letters: back darkest and boldest, change in between, withdraw faintest */
+   const look=c.kind==='back'?'fill-opacity=".95" font-weight="700"':c.kind==='change'?'fill-opacity=".72" stroke="#1b1b1b" stroke-opacity=".45" stroke-width=".35"':'fill-opacity=".32"';
+   texts+=`<text x="${c.cx}" y="${c.cy.toFixed(1)}" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="#1b1b1b" ${look}>${esc(c.ch)}</text>`});
+  top=bot;dtop=dbot;
+ });
+ const paths=`<g filter="url(#riso)">${fills}</g>${lines}`;
+ let roots='',maxY=0;dtop.forEach(v=>maxY=Math.max(maxY,v));
+ strata.style.height=(maxY+30)+'px';
+ strata.innerHTML=`<svg width="${Wd}" height="${maxY+30}" style="position:absolute;left:0;top:0;overflow:visible"><defs><pattern id="pz" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#b5b2ab"/><rect width="2" height="4" fill="#9a978f"/></pattern>${RISO_FILTER}</defs>${paths}${texts}${roots}</svg>`;
+}
+function render(){renderLine();renderStrata()}
+
+/* ---------- germinate ---------- */
+$('#send').addEventListener('click',()=>{
+ if(S.phase!=='write'||!S.text.trim())return ta.focus();
+ ta.blur();S.phase='grow';
+ /* deletions whose spot was never written again are withdrawals */
+ S.slots.forEach(sl=>sl.cols.forEach(c=>{if(!c.kind)c.kind='withdraw'}));
+ let ws=words(S.text);if(!ws.length)ws=[{w:S.text.trim(),i:0,len:S.text.length}];
+ render();
+ const sp=line.querySelectorAll('.c'),n=ws.length,st=wordStats(ws);let totRe=0,totPause=0;
+ S.slots.forEach(sl=>{totPause+=sl.pause;sl.cols.forEach(c=>{if(c.kind!=='withdraw')totRe++})});
+ S.seeds=ws.map((o,k)=>{
+  const s=st[k],a=sp[o.i].getBoundingClientRect(),b=sp[o.i+o.len-1].getBoundingClientRect();
+  /* every word sits the same distance from the centre.
+     marks: one small hollow circle per unit of hesitation index (max 12), scattered along the word's arc, fixed once */
+  /* tuft: a little 2-3 bump curl at the tip of the ray; dash: each ray's own hand-drawn dash rhythm */
+ const tuft={n:Math.random()<.5?2:3,rr:rnd(3.5,5)},dash=[rnd(6,10),rnd(4,7)];
+ const nm=Math.min(12,s.idx),marks=Array.from({length:nm},(_,j)=>({t:.3+.62*(j+.5)/nm,off:(j%2?1:-1)*(2+Math.random()*5)}));
+  return{no:k+1,marks,tuft,dash,bend:rnd(-10,10),word:o.w,i:o.i,len:o.len,idx:s.idx,lvl:s.lvl,w:s.w,fam:s.fam,color:s.color,del:s.del,back:s.back,change:s.change,withdraw:s.withdraw,pn:s.pn,ps:s.ps,
+   nodes:[].concat(...s.slots.map(sl=>sl.cols.filter(c=>c.cy!=null))),
+   ang:-Math.PI+(k+.5)/n*Math.PI*2,r:72,acc:0,res:.45+s.w*2.6,att:true,sx:(a.left+b.right)/2,sy:a.top+20,x:0,y:0,vx:0,vy:0,ph:Math.random()*6.28};
+ });
+ const a=sp[0].getBoundingClientRect(),b=sp[sp.length-1].getBoundingClientRect();
+ /* a few stray tufts floating inside the crown, between the rays */
+ S.loose=Array.from({length:Math.min(5,Math.ceil(n/2))},(_,k)=>({ang:-Math.PI+(k+.5+rnd(-.2,.2))/Math.ceil(n/2)*Math.PI*2+Math.PI/n,rad:rnd(.45,.8),n:Math.random()<.5?2:3,rr:rnd(3,4.5)}));
+ /* pauses make the stem taller */
+ S.stem={x:Math.max(90,Math.min(W-90,(a.left+b.right)/2)),len:Math.min(300,130+totPause*9),bend:rnd(-8,8)};
+ S.t=0;line.classList.add('gone');$('#send').hidden=true;setHint('grow');
+ S.seeds.forEach(s=>{const g=new Map();s.nodes.forEach(k=>{if(!g.has(k.L))g.set(k.L,[]);g.get(k.L).push(k)});
+  s.groups=[...g.values()].map(m=>({m,cx:m.reduce((a,k)=>a+k.cx,0)/m.length,cy:m.reduce((a,k)=>a+k.cy,0)/m.length})).sort((a,b)=>a.cy-b.cy)});
+ buildRoots();
+});
+function wordAnchor(s){const sp=line.querySelectorAll('.c');if(!sp[s.i])return null;const a=sp[s.i].getBoundingClientRect(),b=sp[s.i+s.len-1].getBoundingClientRect();return{x:(a.left+b.right)/2,top:a.top+6,bot:a.bottom-6}}
+/* roots: one origin under the sentence; each word sends a root toward where its deleted letters sank,
+   curving, tapering, branching, with a small hook at the tip. Built once (relative to the strata box) so it stays still. */
+function rnd(a,b){return a+Math.random()*(b-a)}
+function cr(P){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;
+ for(let t=0;t<1;t+=1/8){const t2=t*t,t3=t2*t;o.push([.5*(2*p1[0]+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),.5*(2*p1[1]+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)])}}
+ o.push(P[P.length-1]);return o}
+function twig(x,y,ang,len,w,depth){
+ const P=[[x,y]];let a=ang,cx=x,cy=y,n=4;for(let k=0;k<n;k++){a+=rnd(-.35,.35)+.12*Math.sign(Math.PI/2-a);cx+=Math.cos(a)*len/n;cy+=Math.sin(a)*len/n;P.push([cx,cy])}
+ const r={pts:cr(P),w,kids:[]};
+ if(depth>0)for(let k=2;k<r.pts.length-2;k+=5)if(Math.random()<.5){const q=r.pts[k],d=Math.atan2(r.pts[k+1][1]-q[1],r.pts[k+1][0]-q[0]);r.kids.push({at:k,r:twig(q[0],q[1],d+rnd(.5,1)*(Math.random()<.5?-1:1),len*rnd(.3,.5),w*.5,depth-1)})}
+ return r;
+}
+function buildRoots(){
+ const sr=strata.getBoundingClientRect(),lr=line.getBoundingClientRect();
+ const ox=S.stem.x-sr.left,oy=lr.bottom-sr.top-14;S.rootOrigin=[ox,oy];S.roots=[];
+ S.seeds.forEach((s,k)=>{
+  const w=wordAnchor(s),wx=w?w.x-sr.left:ox;
+  const P=[[ox,oy],[ox+(wx-ox)*.35,oy+18+rnd(0,10)]];
+  (s.groups||[]).forEach(g=>P.push([g.cx+rnd(-6,6),g.cy+rnd(-3,3)]));
+  if(P.length===2)P.push([ox+(wx-ox)*.45+rnd(-10,10),oy+rnd(60,95)]);
+  const L=P[P.length-1],M=P[P.length-2],d=Math.atan2(L[1]-M[1],L[0]-M[0]);
+  P.push([L[0]+Math.cos(d)*22,L[1]+Math.sin(d)*22]);
+  const hk=d+(wx<ox?-1:1)*1.1;P.push([P[P.length-1][0]+Math.cos(hk)*7,P[P.length-1][1]+Math.sin(hk)*7]);
+  const r={pts:cr(P),w:1.2+Math.min(2,s.idx*.18),kids:[]};
+  for(let i=6;i<r.pts.length-6;i+=Math.round(rnd(9,15))){const q=r.pts[i],q2=r.pts[i+1],dd=Math.atan2(q2[1]-q[1],q2[0]-q[0]);
+   r.kids.push({at:i,r:twig(q[0],q[1],dd+rnd(.6,1.2)*(Math.random()<.5?-1:1),rnd(14,34)*(1-i/r.pts.length*.5),r.w*.45,1)})}
+  S.roots.push(r);
+ });
+}
+/* the stem stops below the crown, so the head sits higher: crown radius + gap + visible stem */
+function head(){const len=Math.max(60,Math.min(S.stem.len+84,skyH-110));return{x:S.stem.x,y:skyH-len}}
+function ink(a){return getComputedStyle(document.documentElement).colorScheme==='dark'||matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'?`rgba(236,232,222,${a})`:`rgba(27,27,27,${a})`}
+/* ---------- crown, hand-drawn ----------
+   each word: a dashed ray out of the head, a little curl of fluff at its tip (2-3 bumps facing outward),
+   then its number and the word. hesitation = small hollow circles in the word's colour along its ray,
+   one per unit of index (deleted letters + pauses). the curl fades and breaks up as the word loosens */
+function tuftAt(x,y,dir,n,rr){
+ const px=-Math.sin(dir),py=Math.cos(dir);ctx.beginPath();
+ for(let i=0;i<n;i++){const o=(i-(n-1)/2)*2*rr,cx=x+px*o,cy=y+py*o;
+  ctx.moveTo(cx+Math.cos(dir-Math.PI/2)*rr,cy+Math.sin(dir-Math.PI/2)*rr);ctx.arc(cx,cy,rr,dir-Math.PI/2,dir+Math.PI/2)}
+ ctx.stroke();
+}
+function drawLoose(h,a){
+ if(!S.loose||a<=0)return;ctx.save();ctx.strokeStyle=ink(.8*a);ctx.lineWidth=1.6;ctx.lineCap='round';
+ const R=S.seeds[0]?S.seeds[0].r:72;S.loose.forEach(l=>tuftAt(h.x+Math.cos(l.ang)*R*l.rad,h.y+Math.sin(l.ang)*R*l.rad,l.ang,l.n,l.rr));ctx.restore();
+}
+function drawCrownWord(bx,by,tx,ty,s){
+ const dx=tx-bx,dy=ty-by,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,ang=Math.atan2(dy,dx),loose=Math.min(1,s.acc/s.res||0);
+ ctx.save();ctx.lineCap='round';
+ /* dashed ray, starting just off the centre dot */
+ ctx.strokeStyle=ink(.85);ctx.lineWidth=1.6;ctx.setLineDash(s.dash);ctx.beginPath();ctx.moveTo(bx+ux*5,by+uy*5);ctx.lineTo(tx,ty);ctx.stroke();ctx.setLineDash([]);
+ /* hesitation: hollow circles in the word's colour beside the ray */
+ ctx.strokeStyle=s.color;ctx.lineWidth=1.5;
+ s.marks.forEach(m=>{const x=bx+dx*m.t-uy*m.off,y=by+dy*m.t+ux*m.off;ctx.beginPath();ctx.arc(x,y,2.6,0,7);ctx.stroke()});
+ /* the curl of fluff at the tip */
+ const T=s.tuft,gap=T.rr+3;ctx.strokeStyle=ink(.85*(1-loose*.6));ctx.lineWidth=1.6;
+ tuftAt(tx+ux*gap,ty+uy*gap,ang,loose>.5?Math.max(1,T.n-1):T.n,T.rr);
+ /* label sits past the curl, along the ray */
+ const c=ux,off=gap+T.rr+9,lx=tx+ux*off,ly=ty+uy*off;
+ ctx.textBaseline='middle';ctx.textAlign='left';
+ ctx.font='10px "Courier Prime","Courier New",monospace';const num=String(s.no),wn=ctx.measureText(num).width;
+ ctx.font='13px "Courier Prime","Courier New",monospace';const ww=ctx.measureText(s.word).width,tw=wn+4+ww;
+ const sx=c>.3?lx:c<-.3?lx-tw:lx-tw/2;
+ ctx.fillStyle=ink(.45);ctx.font='10px "Courier Prime","Courier New",monospace';ctx.fillText(num,sx,ly);
+ ctx.fillStyle=ink(.9);ctx.font='13px "Courier Prime","Courier New",monospace';ctx.fillText(s.word,sx+wn+4,ly);
+ ctx.restore();
+}
+/* a blown-away seed: its shape says how much the word was hesitated over, its word floats above it */
+function drawFlying(s,t){
+ flyShape(s.x,s.y,s,t*.6+s.ph);
+ ctx.save();ctx.fillStyle=ink(.9);ctx.font='13px "Courier Prime","Courier New",monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.word,s.x,s.y-16);ctx.restore();
+}
+function tipPos(s,t){const h=head(),sw=Math.sin(t*18+s.ph)*.07*wind*(.3+s.acc/s.res);const a=s.ang+sw;return{x:h.x+Math.cos(a)*s.r,y:h.y+Math.sin(a)*s.r,a}}
+
+/* ---------- blowing ---------- */
+let wind=0;
+addEventListener('keydown',e=>{if(e.code==='Space'&&(S.phase==='blow'||S.phase==='done')&&document.activeElement!==ta){e.preventDefault();held=true}});
+addEventListener('keyup',e=>{if(e.code==='Space')held=false});
+const bb=$('#blow');
+bb.addEventListener('pointerdown',e=>{ptrHeld=true;bb.setPointerCapture(e.pointerId)});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>bb.addEventListener(ev,()=>ptrHeld=false));
+$('#again').addEventListener('click',reset);
+
+/* microphone breath (from lessons/dandelion.html): calibrate to the room, then RMS above threshold = blowing */
+let micOn=false,analyser=null,abuf=null,thr=.05;
+const mb=$('#mic'),meter=$('#meter');
+function rms(){analyser.getFloatTimeDomainData(abuf);let s=0;for(let i=0;i<abuf.length;i++)s+=abuf[i]*abuf[i];return Math.sqrt(s/abuf.length)}
+mb.addEventListener('click',async()=>{
+ if(micOn)return;
+ try{
+  mb.disabled=true;
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const ac=new (window.AudioContext||window.webkitAudioContext)();
+  const src=ac.createMediaStreamSource(stream);analyser=ac.createAnalyser();analyser.fftSize=1024;src.connect(analyser);
+  abuf=new Float32Array(analyser.fftSize);
+  mb.textContent='先别吹，在听房间…';
+  let s=0,k=0;const t0=performance.now();
+  await new Promise(res=>{(function cal(){if(performance.now()-t0>900)return res();s+=rms();k++;requestAnimationFrame(cal)})()});
+  thr=Math.max(.035,s/Math.max(1,k)*3.2);micOn=true;
+  meter.querySelector('b').style.left=Math.min(90,thr/.4*100)+'%';
+  mb.textContent='麦克风开着';
+ }catch(e){mb.disabled=false;mb.textContent='打不开麦克风';setHint('blow','麦克风打不开（需要用 localhost 打开页面并允许权限）。可以按住空格。')}
+});
+function micLevel(){
+ if(!micOn)return 0;
+ const r=rms();meter.querySelector('i').style.width=Math.min(100,r/.4*100)+'%';
+ return Math.max(0,Math.min(1,(r-thr)/(thr*3)));
+}
+function showBlowUI(){bb.hidden=false;mb.hidden=false;meter.hidden=false}
+
+function step(dt,t){
+ const target=Math.max((held||ptrHeld)?1:0,micLevel());wind+=(target-wind)*Math.min(1,dt*6);
+ if(S.phase==='grow'){S.t+=dt/2.4;if(S.t>=1){S.t=1;S.phase='blow';showBlowUI();setHint('blow')}}
+ if(S.phase==='blow'||S.phase==='done'){
+  let left=[];
+  S.seeds.forEach(s=>{
+   if(s.att){
+    if(wind>.05)s.acc+=wind*dt*(.7+Math.random()*.6);else s.acc=Math.max(0,s.acc-dt*.12);
+    if(s.acc>=s.res){const p=tipPos(s,t);s.att=false;s.x=p.x;s.y=p.y;s.vx=Math.cos(s.ang)*40+70;s.vy=Math.sin(s.ang)*40-30}
+    else left.push(s.word);
+   }else{
+    s.vx+=(wind*70+5)*dt+(Math.random()-.5)*30*dt;s.vy+=2*dt+(Math.random()-.5)*30*dt;
+    const d=Math.pow(.55,dt);s.vx*=d;s.vy*=d;s.x+=s.vx*dt;s.y+=s.vy*dt;
+    if(s.x>W+30)s.x=-30;if(s.x<-30)s.x=W+30;if(s.y<40){s.y=40;s.vy=Math.abs(s.vy)}if(s.y>skyH-24){s.y=skyH-24;s.vy=-Math.abs(s.vy)*.5}
+   }
+  });
+  if(S.phase==='blow'){
+   if(!left.length){S.phase='done';bb.hidden=true;mb.hidden=true;meter.hidden=true;$('#again').hidden=false;setHint('done')}
+   else if(left.length<S.seeds.length)setHint('blow','还在花上：'+left.map(esc).join('、')+'。可以停下来，也可以继续吹。');
+  }
+ }
+}
+/* ---------- ASCII version: everything above and below ground is rasterised onto a grid of typed characters ---------- */
+const AF=13,AFONT=AF+'px "Courier Prime","Courier New",monospace';let ACW=0;
+/* ---------- blown-away seed shapes: the more a word was hesitated over, the more corners it has ----------
+   lvl 0 circle (no hesitation) · 1 triangle · 2 square · 3 pentagon · 4 four-point star · 5 six-point star · 6 eight-point star.
+   filled in the word's colour (ink when it came easily). BLOCK switches between flat polygons and coloured ASCII characters */
+let BLOCK='poly';
+const FLY_CH=['o','^','#','@','+','*','%'];
+/* each shape is drawn once onto a small canvas, speckled with riso grain (destination-out), cached, then stamped */
+const GRAIN=(()=>{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d'),im=g.createImageData(96,96);
+ for(let i=3;i<im.data.length;i+=4){const r=Math.random();im.data[i]=r<.14?210:r<.38?70:0}g.putImageData(im,0,0);return c})();
+const sprites=new Map();
+function polyPath(x,n,r,inner,a0){x.beginPath();const N=inner?n*2:n;for(let i=0;i<=N;i++){const t=a0+i/N*Math.PI*2,q=inner&&i%2?r*inner:r;i?x.lineTo(Math.cos(t)*q,Math.sin(t)*q):x.moveTo(Math.cos(t)*q,Math.sin(t)*q)}x.closePath()}
+function sprite(lvl,col){
+ const l=Math.max(0,Math.min(6,lvl)),key=[BLOCK,l,col,DPR].join('|');let s=sprites.get(key);if(s)return s;
+ const R=14,c=document.createElement('canvas');c.width=c.height=Math.ceil(2*R*DPR);const x=c.getContext('2d');
+ x.setTransform(DPR,0,0,DPR,R*DPR,R*DPR);x.fillStyle=col;
+ if(BLOCK==='ascii'){x.font='700 18px "Courier Prime","Courier New",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(FLY_CH[l],0,1)}
+ else if(l===0){x.beginPath();x.arc(0,0,6,0,7);x.fill()}
+ else{const P=[[3,0,-Math.PI/2],[4,0,Math.PI/4],[5,0,-Math.PI/2],[4,.4,-Math.PI/2],[6,.5,-Math.PI/2],[8,.5,-Math.PI/2]][l-1];
+  polyPath(x,P[0],l<=3?7.5:9,P[1],P[2]);x.fill()}
+ x.setTransform(DPR,0,0,DPR,0,0);x.globalCompositeOperation='destination-out';x.fillStyle=x.createPattern(GRAIN,'repeat');x.fillRect(0,0,2*R,2*R);
+ s={c,R};sprites.set(key,s);return s;
+}
+/* polygons turn slowly as they drift; characters stay upright */
+function flyShape(px,py,s,rot){
+ const sp=sprite(s.lvl,s.idx?s.color:ink(.85));ctx.save();ctx.translate(px,py);if(BLOCK==='poly')ctx.rotate(rot||0);ctx.globalAlpha=.95;
+ ctx.drawImage(sp.c,-sp.R,-sp.R,2*sp.R,2*sp.R);ctx.restore();
+}
+function drawAscii(t){
+ ctx.clearRect(0,0,W,H);if(S.phase==='write')return;
+ ctx.font=AFONT;if(!ACW)ACW=ctx.measureText('M').width;const CW=ACW,CH=AF+1;
+ const G=new Map(),labels=[];
+ const put=(x,y,c,p,col,soil)=>{if(soil?y<skyH+6:y>skyH-4)return;const k=Math.round(x/CW)+','+Math.round(y/CH),o=G.get(k);if(!o||o.p<=p)G.set(k,{c,p,col})};
+ const seg=(x1,y1,x2,y2,p,soil)=>{const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy);if(d<.1)return;
+  const c=Math.abs(dx)>2.2*Math.abs(dy)?'-':Math.abs(dy)>2.2*Math.abs(dx)?'|':(dx*dy>0?'\\':'/');const n=Math.ceil(d/(CW*.45));
+  for(let i=0;i<=n;i++)put(x1+dx*i/n,y1+dy*i/n,c,p,null,soil)};
+ const poly=(P,f,p,soil)=>{let L=0;for(let i=1;i<P.length;i++)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);let left=L*f;
+  for(let i=1;i<P.length&&left>0;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]),u=Math.min(1,left/d);seg(P[i-1][0],P[i-1][1],P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u,p,soil);left-=d}};
+ const gt=S.phase==='grow'?S.t:1;
+ /* stem and roots: one clean character per row, only / | \ */
+ const cut=(P,f)=>{let L=0;for(let i=1;i<P.length;i++)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);let left=L*f;const o=[P[0]];
+  for(let i=1;i<P.length&&left>0;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]),u=Math.min(1,left/d);o.push([P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u]);left-=d}return o};
+ const rows=(P,p,soil)=>{const done=new Set();for(let i=1;i<P.length;i++){const[x1,y1]=P[i-1],[x2,y2]=P[i],dy=y2-y1;if(Math.abs(dy)<.5)continue;
+  const sl=(x2-x1)/dy,c=Math.abs(sl)<.35?'|':sl>0?'\\':'/';const r1=Math.round(y1/CH),r2=Math.round(y2/CH),st=r2>r1?1:-1;
+  for(let r=r1;r!==r2+st;r+=st){if(done.has(r))continue;const y=r*CH,u=Math.max(0,Math.min(1,(y-y1)/dy));put(x1+(x2-x1)*u,y,c,p,null,soil);done.add(r)}}};
+ if(S.roots){const sr=strata.getBoundingClientRect(),rf=Math.min(1,gt/.55);
+  const cutLen=(P,M)=>{const o=[P[0]];for(let i=1;i<P.length&&M>0;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]),u=Math.min(1,M/d);o.push([P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u]);M-=d}return o};
+  S.roots.forEach((r,k)=>{const sd=S.seeds[k];if(!sd||!(sd.groups||[]).length)return;rows(cutLen(r.pts.map(q=>[sr.left+q[0],sr.top+q[1]]),(28+40*sd.lvl/6)*rf),2,true)})}
+ const g=Math.max(0,Math.min(1,(gt-.15)/.4)),h=head();
+ /* stem: one smooth thin line that stops short of the crown, leaving a gap */
+ if(g>0){const R=(S.seeds[0]?S.seeds[0].r:72),top=Math.min(skyH-20,h.y+R+36),bend=S.stem.bend;
+  ctx.save();ctx.strokeStyle=ink(.85);ctx.lineWidth=1.8;ctx.lineCap='round';ctx.beginPath();
+  for(let i=0;i<=40*g;i++){const u=i/40,y=skyH-(skyH-top)*u,x=S.stem.x+bend*Math.sin(u*Math.PI)*.9-bend*u*.4;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+  ctx.stroke();ctx.restore()}
+ ctx.font=AFONT;
+ if(g>=1){ctx.save();ctx.fillStyle=ink(.9);ctx.beginPath();ctx.arc(h.x,h.y,3,0,7);ctx.fill();ctx.restore();
+  const left=S.seeds.filter(s=>s.att).length/Math.max(1,S.seeds.length);drawLoose(h,S.phase==='grow'?Math.max(0,(S.t-.4)/.6):left)}
+ /* crown (diagram style) and blown-away seeds are drawn as vectors on top of the typed stem */
+ const crowns=[],flying=[];
+ S.seeds.forEach(s=>{
+  if(S.phase==='grow'){const u=Math.max(0,Math.min(1,(S.t-.4)/.6)),e=u*u*(3-2*u);if(u<=0)return;
+   const tx=h.x+Math.cos(s.ang)*s.r,ty=h.y+Math.sin(s.ang)*s.r;
+   if(u<1)labels.push([s.word,s.sx+(tx-s.sx)*e,s.sy+(ty-s.sy)*e,Math.min(1,u*3)]);else crowns.push([h.x,h.y,tx,ty,s])}
+  else if(s.att){const p=tipPos(s,t);crowns.push([h.x,h.y,p.x,p.y,s])}
+  else flying.push(s);
+ });
+ crowns.forEach(c=>drawCrownWord(...c));
+ ctx.font=AFONT;ctx.textAlign='center';ctx.textBaseline='middle';
+ G.forEach((o,k)=>{const[c,r]=k.split(',');ctx.fillStyle=o.col||ink(o.p>=4?.92:.7);ctx.fillText(o.c,c*CW,r*CH)});
+ labels.forEach(([w,x,y,a])=>{ctx.globalAlpha=a==null?1:a;ctx.fillStyle=ink(.9);ctx.fillText(w,x,y)});ctx.globalAlpha=1;
+ flying.forEach(s=>drawFlying(s,t));
+}
+$('#blk').addEventListener('click',e=>{BLOCK=BLOCK==='poly'?'ascii':'poly';e.target.textContent=BLOCK==='poly'?'种子：多边形 · 换成字符':'种子：字符 · 换成多边形'});
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(S.phase==='write')caretTick(now,dt);step(dt,now/1000);drawAscii(now/1000);requestAnimationFrame(loop)}
+
+/* ---------- reading a seed ---------- */
+addEventListener('pointerdown',e=>{
+ if(S.phase!=='blow'&&S.phase!=='done'||e.target.closest('#bar,#ground'))return;
+ const t=performance.now()/1000;let best=null,bd=26;
+ S.seeds.forEach(s=>{const p=s.att?tipPos(s,t):{x:s.x,y:s.y-8};const d=Math.hypot(p.x-e.clientX,p.y-e.clientY);if(d<bd){bd=d;best=s}});
+ if(!best){tip.style.display='none';return}
+ tip.innerHTML=`<b style="font-size:18px">${esc(best.word)}</b><br>来回 ${best.back} 次<br>改口 ${best.change} 处<br>收回 ${best.withdraw} 个字<br>停顿 ${best.ps.toFixed(1)} 秒`;
+ tip.style.display='block';tip.style.left=Math.min(W-270,e.clientX+14)+'px';tip.style.top=Math.max(10,e.clientY-70)+'px';
+});
+
+/* ---------- ground drag ---------- */
+const gr=$('#ground');let drag=false;
+gr.addEventListener('pointerdown',e=>{drag=true;gr.setPointerCapture(e.pointerId)});
+gr.addEventListener('pointermove',e=>{if(drag){setSky(e.clientY);if(S.phase==='write')renderStrata()}});
+['pointerup','pointercancel'].forEach(ev=>gr.addEventListener(ev,()=>drag=false));
+addEventListener('resize',()=>{size();render()});
+
+size();reset();requestAnimationFrame(loop);
+/* glyph widths change once the web font arrives; re-measure so the strata sit under the right letters */
+if(document.fonts)document.fonts.ready.then(()=>{sprites.clear();size();render()});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hesitate · a letter</title>
+<meta name="claude:search" content="An interactive letter written in soil: deleted letters sink into coloured strata under the text, and the words you hesitated over grow into a hand-drawn dandelion. You blow the dandelion away to send the letter, leaving dotted wind trails, or keep it unsent in a garden.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Roboto+Flex:opsz,wdth,wght@8..144,25..151,100..1000&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, curious, no exclamation
+   IDEA an email written in soil; what you deleted sinks beneath it. only the words you hesitated over grow into the dandelion,
+        and sending means blowing them away: the more hesitation, the more puffs, and the wind leaves a dotted trail
+   PICTURE soil window below, dandelion grown from the sentence above
+   COLOUR paper sky, grey soil, riso-coloured strata, ink dandelion
+   TYPE Courier Prime for UI, Roboto Flex (variable wght/wdth) for the sentence; LAYOUT draggable ground line splits sky / soil */
+:root{color-scheme:light dark;--paper:light-dark(#ebe7e2,#1c1b19);--soil:light-dark(#aead92,#3a3833);--skyBlock:light-dark(#dcc0c0,#4a3d40);--ink:light-dark(#4a3d44,#ece8de);--skyH:50vh}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font:16px/1.5 "Courier Prime","Courier New",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="intro">
+<!-- mosaic: the one way things go unclear on this page. a soft image is sampled once per cell and each sample fills its cell,
+     like a photo whose resolution was turned down (soft tones kept, no outlines). mosS small cells, mosM medium, mosL large -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="mosS" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2" result="b"/><feFlood x="0" y="0" width="1" height="1" flood-color="#fff"/><feComposite width="6" height="6"/><feTile result="g"/><feComposite in="b" in2="g" operator="in"/><feMorphology operator="dilate" radius="3"/></filter><filter id="mosM" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="3" result="b"/><feFlood x="0" y="0" width="1" height="1" flood-color="#fff"/><feComposite width="9" height="9"/><feTile result="g"/><feComposite in="b" in2="g" operator="in"/><feMorphology operator="dilate" radius="4"/></filter><!-- mosW = mosL with soft waves: the block edge is first pushed in and out by a slow noise (baseFrequency = how long the waves are, scale = how deep), then seen through the same 14px mosaic --><filter id="mosW" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.005 0.007" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="100" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="7" result="b"/><feFlood x="0" y="0" width="1" height="1" flood-color="#fff"/><feComposite width="14" height="14"/><feTile result="g"/><feComposite in="b" in2="g" operator="in"/><feMorphology operator="dilate" radius="7"/></filter><filter id="mosL" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="5" result="b"/><feFlood x="0" y="0" width="1" height="1" flood-color="#fff"/><feComposite width="14" height="14"/><feTile result="g"/><feComposite in="b" in2="g" operator="in"/><feMorphology operator="dilate" radius="7"/></filter><filter id="mosT" filterUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation=".7" result="b"/><feFlood x="0" y="0" width="1" height="1" flood-color="#fff"/><feComposite width="3" height="3"/><feTile result="g"/><feComposite in="b" in2="g" operator="in"/><feMorphology operator="dilate" radius="1.5"/></filter><filter id="mosC" filterUnits="userSpaceOnUse" x="0" y="0" width="300" height="120" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation=".7" result="b"/><feFlood x="0" y="0" width="1" height="1" flood-color="#fff"/><feComposite width="3" height="3"/><feTile result="g"/><feComposite in="b" in2="g" operator="in"/><feMorphology operator="dilate" radius="1.5"/></filter><filter id="mosP" filterUnits="userSpaceOnUse" x="0" y="0" width="2000" height="3000" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="1" result="b"/><feFlood x="0" y="0" width="1" height="1" flood-color="#fff"/><feComposite width="4" height="4"/><feTile result="g"/><feComposite in="b" in2="g" operator="in"/><feMorphology operator="dilate" radius="2"/></filter></defs></svg>
+<style>
+#sky{position:fixed;inset:0 0 auto 0;height:var(--skyH)}
+/* pastel-chalk grain over the sky and soil, like pigment rubbed into paper. GRAIN = how strong */
+:root{--GRAIN:.22}
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:var(--GRAIN);mix-blend-mode:multiply;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .52 0 0 0 0 .56 0 0 0 -1.1 .9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
+#title{position:absolute;left:24px;top:16px;font-size:14px;opacity:.7;z-index:6}
+#title a,#hint a{color:inherit}
+#toggles{margin-top:6px;display:flex;gap:8px;flex-wrap:wrap}
+#toggles button{margin:0!important}
+#hint{position:absolute;right:24px;top:16px;max-width:44ch;text-align:right;font-size:14px;line-height:1.55;opacity:.85}
+#ground{position:fixed;left:0;right:0;top:calc(var(--skyH) - 10px);height:20px;cursor:ns-resize;z-index:5;touch-action:none}
+/* the ground: a crinkled band of wavy, felt-textured stripes (after a crayon drawing), drawn by drawGround() */
+/* GROUND_BLUR = how soft the ground looks */
+:root{--GROUND_BLUR:1.8px}
+#groundArt{display:none;position:fixed;left:0;top:calc(var(--skyH) - 16px);width:100%;height:30px;z-index:4;pointer-events:none;overflow:hidden;filter:blur(var(--GROUND_BLUR))}
+#ground span{position:absolute;right:16px;top:-16px;font-size:13px;opacity:.55}
+#soil{position:fixed;left:0;right:0;top:var(--skyH);bottom:0;background:none;overflow-y:auto}
+/* ---------- light box: white page, the sky is empty space, the soil is a frosted-glass box. what is inside it (the strata) is seen blurred through the glass; letters, words and lines stay sharp on top.
+   colours: --skyBlock / --soil · softness: BLOCK_BLUR · how far in from the window edge: BLOCK_INSET ---------- */
+:root{--BLOCK_BLUR:10px;--BLOCK_INSET:18px}
+#sky::before,#soil::before{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:60px 46px 70px 52px/52px 66px 48px 62px;filter:url(#mosW);opacity:1}
+#sky::before{left:var(--BLOCK_INSET);right:var(--BLOCK_INSET);top:var(--BLOCK_INSET);height:calc(var(--skyH) - var(--BLOCK_INSET) - 10px);background:var(--skyBlock)}
+#soil::before{left:var(--BLOCK_INSET);right:var(--BLOCK_INSET);top:calc(var(--skyH) + 10px);bottom:var(--BLOCK_INSET);background:var(--soil)}
+#inner{position:relative;min-height:100%;padding:28px 48px 90px}
+#line{position:relative;font-size:20px;line-height:32px;min-height:32px;max-width:760px;white-space:pre-wrap;cursor:text}
+#line .wd{white-space:nowrap}
+/* words that grew into the dandelion keep a dotted blue mark on the paper */
+#line .c.h{box-shadow:inset 0 -2px 0 rgba(110,92,128,.7)}
+#line.gone{opacity:1}
+#line .c{display:inline-block}
+/* the sentence is set in Roboto Flex: the more a word was hesitated over, the heavier and wider it gets */
+#line{font-family:"Roboto Flex","Courier Prime",sans-serif;font-optical-sizing:auto}
+#caret{display:inline-block;width:2px;height:22px;margin-right:-2px;background:var(--ink);vertical-align:-4px}
+#ph{opacity:.4}
+#ta{position:absolute;left:48px;top:28px;width:2px;height:40px;opacity:0;border:0;padding:0;resize:none;font-size:16px}
+#strata{position:relative;margin-top:12px}
+.cell{position:absolute;font-size:13px;line-height:18px;text-align:center;overflow:hidden;color:#4a3d44}
+.cell.pause{background:repeating-linear-gradient(90deg,#9a978f 0 2px,#b5b2ab 2px 4px)}
+.cell.rev{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.6)}
+#roots{position:absolute;left:0;top:-14px;overflow:visible;pointer-events:none}
+#legend{position:fixed;left:24px;top:44px;font-size:13px;line-height:1.6;opacity:.6;z-index:4;max-width:min(52ch,calc(100% - 420px))}
+#legend i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin:0 4px 0 12px}
+#bar{position:fixed;right:20px;bottom:14px;display:flex;gap:10px;z-index:6}
+/* buttons: soft patches of colour (blurred edge, like the two big fields), text only; the small ones are just underlined words */
+#bar button{font:inherit;font-size:15px;min-height:40px;padding:0 14px;background:none;color:var(--ink);border:0;box-shadow:none;cursor:pointer;position:relative;isolation:isolate;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--ink) 45%,transparent)}
+#bar button:active{transform:scale(.97)}
+#bar button:focus-visible{outline:1.5px dashed var(--ink);outline-offset:3px}
+#bar #send,#bar #blow{position:fixed;right:32px;top:calc(var(--skyH) + 26px);width:92px;height:92px;padding:0;border-radius:50%;font-size:17px;letter-spacing:.1em;text-decoration:none}
+#bar #send::before,#bar #blow::before{content:"";position:absolute;inset:-6px;z-index:-1;background:radial-gradient(circle at 48% 46%,var(--btn) 0 36%,color-mix(in srgb,var(--btn) 45%,transparent) 54%,transparent 68%);filter:url(#mosM);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+#bar #send:hover::before,#bar #blow:hover::before{transform:scale(1.08)}
+#bar #send{--btn:light-dark(#efe6dc,#4a4440)}
+#bar #blow{--btn:light-dark(#cbb6d8,#6f6990);--ch:0;touch-action:none;user-select:none;-webkit-user-select:none}
+/* while you hold, the button breathes in: it swells and its edge thins out into the air */
+#bar #blow::before{transform:scale(calc(1 + var(--ch) * .55));transition:none;
+ background:radial-gradient(circle at 48% 46%,var(--btn) 0 calc(36% - var(--ch) * 22%),color-mix(in srgb,var(--btn) calc(45% - var(--ch) * 20%),transparent) calc(54% - var(--ch) * 6%),transparent calc(68% + var(--ch) * 4%))}
+#bar #blow.ready::before{animation:readyShake .18s steps(2) infinite}
+/* the button says what to do: "hold" → "hold…" while breathing in → "let go" once every word trembles. a tap that is too short gets a nudge */
+#bar #blow{line-height:1.15;font-size:15px}
+#bar #blow.nudge::before{animation:nudge .5s ease-in-out}
+@keyframes nudge{20%{translate:-5px 0}40%{translate:5px 0}60%{translate:-3px 0}80%{translate:2px 0}}
+@keyframes readyShake{0%{translate:-1px 1px}50%{translate:1px -1px}}
+#bar #send[hidden],#bar #blow[hidden]{display:none}
+/* not yet: a quiet underlined word just left of the round button */
+#bar #cancel{position:fixed;right:132px;top:calc(var(--skyH) + 56px);width:80px;min-height:0;height:32px;padding:0;font-size:14px}
+#bar #cancel[hidden]{display:none}
+/* writing to someone: once the dandelion has grown, an address line waits under the button. the breath won't build until it holds an email */
+#addr{position:fixed;right:32px;top:calc(var(--skyH) + 132px);display:flex;align-items:baseline;gap:8px;font-size:14px;color:var(--ink);z-index:6}
+#addr[hidden]{display:none}
+#addr span{opacity:.55}
+#addr input{font:inherit;font-size:14px;width:200px;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 35%,transparent);color:var(--ink);padding:2px;outline:none;text-align:left}
+#addr input:focus{border-bottom-color:var(--ink)}
+#addr input::placeholder{color:var(--ink);opacity:.35}
+#addr.nudge{animation:nudge .5s ease-in-out}
+#bar #blow.wait{opacity:.45}
+#bar button:disabled{cursor:default;opacity:.5}
+#meter{align-self:center;width:72px;height:6px;border-radius:6px;background:color-mix(in srgb,var(--ink) 14%,transparent);position:relative;overflow:hidden}
+#meter i{position:absolute;left:0;top:0;bottom:0;width:0;background:color-mix(in srgb,var(--ink) 55%,transparent);border-radius:6px}
+#meter b{position:absolute;top:0;bottom:0;width:1.5px;background:#c08a78}
+#air{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+/* ---------- fluff: a soft, slightly lopsided patch of frosted air that drifts in the wind and blurs whatever is under it.
+   blur / tint / sway are set from FLUFF in the script ---------- */
+#fluffs{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden}
+.fp{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+.fp.leave{transition:transform 1.6s cubic-bezier(.2,.6,.3,1),opacity 1.6s ease-in}
+.fp,.fluff{display:none!important}
+/* (fluff retired: mosaic is the only way things go unclear now) */
+.fluff{display:block;background:rgba(255,255,255,var(--FLUFF_TINT,.2));
+ -webkit-backdrop-filter:blur(var(--FLUFF_BLUR,6px));backdrop-filter:blur(var(--FLUFF_BLUR,6px));
+ -webkit-mask-image:radial-gradient(closest-side,#000 38%,rgba(0,0,0,.55) 68%,transparent 100%);mask-image:radial-gradient(closest-side,#000 38%,rgba(0,0,0,.55) 68%,transparent 100%);
+ animation:fluffSway var(--dur,5s) ease-in-out var(--delay,0s) infinite alternate}
+.fluff.still{animation:none}
+@keyframes fluffSway{0%{transform:translate(0,0) rotate(0) scale(1)}50%{transform:translate(var(--dx),calc(var(--dy) * -.5)) rotate(var(--rot)) scale(1.06)}100%{transform:translate(calc(var(--dx) * -.6),var(--dy)) rotate(calc(var(--rot) * -1)) scale(.95)}}
+.card .th{position:relative;display:block}
+#tip{position:fixed;z-index:7;background:var(--paper);border:1.5px solid var(--ink);padding:8px 12px;font-size:14px;line-height:1.5;pointer-events:none;display:none;max-width:260px}
+@media(max-width:600px){#hint{left:24px;top:96px;text-align:left}#legend{display:none}#inner{padding:24px 20px 140px}#ta{left:20px}}
+/* ---------- two drawers: a dandelion leaf on the left (your letters = the garden), a small yellow flower on the right (about).
+   everything a little off: grey-green and grey-yellow, feathered edges, no perfect shapes ---------- */
+:root{--leaf:light-dark(#9ba593,#4f594b);--leaf2:light-dark(#88937f,#444d41);--vein:light-dark(rgba(238,240,230,.34),rgba(205,214,195,.16));--petal:light-dark(#cbb977,#a8975c);--petal2:light-dark(#ab9856,#857647);--fog:light-dark(#ebe7e2,#2a2926);--card:light-dark(rgba(243,240,232,.58),rgba(28,27,25,.42))}
+.tab{position:fixed;z-index:8;background:none;border:0;padding:0;margin:0;cursor:pointer;touch-action:none;color:var(--ink);transition:transform .5s cubic-bezier(.3,.7,.2,1),opacity .4s}
+.tab svg{display:block;overflow:visible}
+.tab:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+/* while the leaf is out, title and legend slide right by the leaf's width; the soil and the letter stay put (the leaf covers them) */
+#title,#legend,#inner{transition:transform .75s cubic-bezier(.25,.8,.2,1)}#soil{overflow-x:hidden}
+body.leaf-open #title,body.leaf-open #legend{transform:translateX(calc(var(--PW) + 60px))}
+body.leaf-open #legend{max-width:max(160px,calc(100% - 500px - var(--PW)))}
+/* not enough room beside the hint on narrower windows: there they fade out instead of sliding under it */
+#title,#legend{transition:transform .75s cubic-bezier(.25,.8,.2,1),opacity .4s}
+@media (max-width:1240px){body.leaf-open #legend{opacity:0}}
+@media (max-width:1000px){body.leaf-open #title{opacity:0}}
+.side{position:fixed;top:0;bottom:0;z-index:9;transition:transform .75s cubic-bezier(.25,.8,.2,1)}
+/* ---------- two blurry circles: half of each peeks in from the window edge. left = your letters, right = why hesitate?
+   the circle rides on the edge of its panel, behind it, so when the panel is out the circle still shows at its edge ---------- */
+:root{--PW:300px;--shelf:light-dark(#e3ddd7,#33312c);--leafCard:light-dark(#f1ede8,#2f2e2a);--leafCardHi:light-dark(#f6f3ef,#383732);--orbL:light-dark(rgba(150,108,120,.7),rgba(200,170,180,.8));--orbR:light-dark(rgba(122,124,92,.7),rgba(190,190,160,.8))}
+#leafSide{left:0;width:calc(var(--PW) + var(--EDGE_FADE) + 90px);transform:translateX(calc(0px - var(--PW) - var(--EDGE_FADE)));pointer-events:none}
+body.leaf-open #leafSide{transform:none}
+/* the panel's right edge steps out in a few flat bands (a low-resolution fade, like the mosaic) instead of ending in a hard line. EDGE_FADE = how wide */
+:root{--EDGE_FADE:46px}
+#leafScroll{z-index:2;width:calc(var(--PW) + var(--EDGE_FADE)) !important;
+ --steps:linear-gradient(to right,#000 calc(100% - var(--EDGE_FADE)),rgba(0,0,0,.72) 0 calc(100% - var(--EDGE_FADE)*.72),rgba(0,0,0,.45) 0 calc(100% - var(--EDGE_FADE)*.45),rgba(0,0,0,.2) 0 calc(100% - var(--EDGE_FADE)*.2),transparent 0);
+ -webkit-mask-image:var(--steps);mask-image:var(--steps)}
+.orb{position:absolute;z-index:1;width:160px;height:160px;padding:0;margin:0;border:0;border-radius:50%;background:none;cursor:pointer;pointer-events:auto;font:inherit;color:var(--ink)}
+.orb::before{display:none}
+/* each circle is a tangle of loose threads, softly out of focus (drawn by yarn() in the script) */
+.orb .yarn{position:absolute;inset:-14px;color:var(--c);filter:url(#mosS);opacity:.9;transition:transform .8s cubic-bezier(.3,1.4,.5,1),opacity .4s,filter .4s}
+.orb .yarn svg{display:block;width:100%;height:100%;overflow:visible}
+.orb:hover .yarn,.orb:focus-visible .yarn,.orb.open .yarn{transform:scale(1.1) rotate(14deg);opacity:1;--yarnBlur:2px}
+.orb:focus{outline:none}
+.orb:focus-visible span{text-decoration:underline;text-underline-offset:4px}
+.orb span{position:absolute;top:50%;transform:translateY(-50%);font-size:13px;line-height:1.35;white-space:nowrap}
+.orb.bump .yarn{animation:orbBump .8s ease-in-out}
+@keyframes orbBump{40%{transform:scale(1.25) rotate(-20deg);opacity:1}}
+.orb span{z-index:1;text-shadow:0 0 6px var(--paper),0 0 3px var(--paper)}
+#orbL{--c:var(--orbL);left:calc(var(--PW) + var(--EDGE_FADE) - 80px);top:max(140px,calc(var(--skyH) * .5 - 80px))}
+#orbL span{left:92px}
+/* labels set on circles just outside their tangles (see RING in the script: where on the circle, and how far out) */
+.orb .ring{position:absolute;left:-60px;top:-60px;width:280px;height:280px;overflow:visible;pointer-events:none;z-index:1}
+.orb .ring text{font-size:13px;letter-spacing:1.5px;fill:var(--ink);stroke:var(--paper);stroke-width:3px;stroke-linejoin:round;paint-order:stroke}
+.orb:focus-visible .ring text{text-decoration:underline}
+#orbR{--c:var(--orbR);left:-80px;top:max(140px,calc(var(--skyH) * .5 - 80px))}
+#orbR span{right:92px;text-align:right}
+/* pill sliders: an outlined capsule with a filled capsule (the knob) that slides under the chosen option */
+:root{--knob:light-dark(#c9a7ad,#7a6468);--knobInk:var(--ink)}
+.pill{position:relative;display:flex;border:0;border-radius:4px;background:color-mix(in srgb,var(--ink) 7%,transparent);isolation:isolate}
+.pill .knob{position:absolute;z-index:-1;top:0;bottom:0;left:0;width:0;border:0;border-radius:6px;background:var(--knob);filter:url(#mosS);pointer-events:none}
+.pill.ready .knob{transition:left .45s cubic-bezier(.3,1.3,.5,1),width .45s cubic-bezier(.3,1.3,.5,1)}
+#leafIn .pill button{flex:1 1 auto;background:none;border:0;border-radius:0;color:var(--ink);opacity:.7;transition:color .3s,opacity .3s}
+#leafIn .pill button[aria-pressed=true]{opacity:1;color:var(--knobInk)}
+#leafIn .pill button:focus-visible{outline-offset:-3px}
+#shelfTabs{margin:0 0 14px}
+#leafIn #shelfTabs button{font-size:11px;line-height:1.25;padding:7px 5px;white-space:nowrap;letter-spacing:-.03em}
+#leafIn #shelfTabs button small{display:block;font-size:11px;opacity:.8}
+/* the garden is its own, bigger page: this only takes you there */
+#leafIn #toGarden{font-size:12px;color:var(--ink);background:none;border:0;padding:3px 2px;white-space:nowrap;text-decoration:underline;text-underline-offset:5px;text-decoration-color:color-mix(in srgb,var(--ink) 45%,transparent)}
+#leafIn #toGarden:hover,#leafIn #toGarden:focus-visible{text-decoration-color:var(--ink)}
+/* the panel, pulled wide, is the garden: same letters, same tabs, but each one drawn whole as a soil plate.
+   GARDEN_W = how wide it opens */
+:root{--GARDEN_W:100vw}
+/* the garden fills the whole window: the circle would sit off screen, so it hides; "⤡ list" or Esc brings the list back */
+body.leaf-wide #orbL{opacity:0;pointer-events:none}
+body.leaf-wide #orbR{opacity:0;pointer-events:none}
+#orbR{transition:opacity .4s}
+body.leaf-wide #leafSide{--PW:var(--GARDEN_W)}
+#leafScroll{transition:width .6s cubic-bezier(.25,.8,.2,1)}
+#orbL{transition:left .6s cubic-bezier(.25,.8,.2,1),opacity .4s}
+body.leaf-wide #leafIn{padding:44px calc(40px + var(--EDGE_FADE)) 60px 40px}
+body.leaf-wide #leafIn .lhead{justify-content:flex-start;gap:18px}
+body.leaf-wide #shelfTabs,body.leaf-wide #sortRow{max-width:300px}
+body.leaf-wide #leafIn #newLetter{max-width:300px}
+/* the garden is its own page: only the plants and their soil blocks. sorting and "+ new" belong to the list */
+body.leaf-wide #sortRow,body.leaf-wide #leafIn #newLetter{display:none !important}
+body.leaf-wide #cards{justify-content:center}
+body.leaf-wide #cards{display:flex;flex-wrap:wrap;gap:34px 40px;align-items:flex-end;margin-top:22px}
+#leafIn .plate{display:block;width:280px;padding:0;border:0;background:none;text-align:left;border-radius:8px;transition:transform .3s}
+#leafIn .plate:hover{transform:translateY(-3px)}
+#leafIn .plate>svg{display:block;overflow:visible}
+#leafIn .plate>svg svg{overflow:hidden}
+#leafIn .plate .core-col text{display:none}
+#leafIn .plate .core-txt path,#leafIn .plate .core-txt rect,#leafIn .plate .core-txt polygon,#leafIn .plate .core-txt circle,#leafIn .plate .core-txt ellipse,#leafIn .plate .core-txt line,#leafIn .plate .core-txt polyline{display:none}
+#leafIn .plate .cap{display:block;margin-top:10px;font-size:12px;line-height:1.5}
+#leafIn .plate .cap b{font-weight:400;opacity:.55}
+#leafIn .plate .cap q{display:block;margin:2px 0 4px;font-style:italic}
+#leafIn .plate.on .cap q{text-decoration:underline}
+#sortRow{display:flex;align-items:center;gap:10px;font-size:12px;margin-bottom:14px}
+#sortBy{flex:1}
+#leafIn #sortBy button{font-size:12px;padding:5px 6px}
+#leafScroll{position:absolute;left:0;top:0;bottom:0;width:var(--PW);background:var(--shelf);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;pointer-events:auto}
+#leafScroll::-webkit-scrollbar{display:none}
+#leafIn{padding:62px calc(18px + var(--EDGE_FADE)) 40px 18px;font-size:14px}
+#leafIn button{font:inherit;color:var(--ink);background:var(--leafCard);border:1.2px solid light-dark(rgba(74,61,68,.45),rgba(236,232,222,.4));cursor:pointer}
+#leafIn button:focus-visible{outline:2px dashed var(--ink);outline-offset:2px}
+#leafIn #newLetter{display:block;width:100%;font-size:13px;padding:8px;margin-bottom:16px;border-style:dashed;border-radius:0;background:none}
+#leafIn #newLetter[hidden]{display:none}
+/* each card: its soil is the picture (a strip of the strata, centred where the hesitation sank), with the plant small on top; the words below */
+#leafIn .card{display:grid;grid-template-columns:1fr;gap:8px;align-items:center;width:100%;text-align:left;border:0;margin:0 0 14px;padding:9px 10px 9px 6px;background:var(--leafCard);border-radius:0;transition:transform .3s,background .3s}
+#leafIn .card:hover{background:var(--leafCardHi)}
+#leafIn .card.on{box-shadow:inset 4px 0 0 var(--knob)}
+.lhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+.lhead b{font-size:15px;letter-spacing:.06em}
+.card .th svg{display:block}
+.card .th>svg{width:100%;height:auto}
+.card .first{font-family:"Roboto Flex","Courier Prime",sans-serif;font-size:13px;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card .meta{display:block;font-size:11px;line-height:1.45;opacity:.68;margin-top:3px}
+#leafIn .grp{display:flex;align-items:baseline;gap:10px;font-size:12px;font-weight:400;letter-spacing:.08em;margin:22px 0 10px;padding-bottom:6px;border-bottom:0;position:relative}
+#leafIn .grp::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:color-mix(in srgb,var(--ink) 9%,transparent);filter:blur(1.5px);border-radius:3px}
+#leafIn .grp:first-child{margin-top:4px}
+#leafIn .grp span{opacity:.5;font-size:11px}
+.card .first .to{font-style:normal;opacity:.55}
+#leafIn .tokey{font-size:10.5px;line-height:1.5;opacity:.5;margin:18px 0 6px}
+#leafIn .empty{font-size:13px;opacity:.7}
+#aboutSide{right:0;width:min(440px,94vw);transform:translateX(100%)}
+#aboutBg{position:absolute;inset:0;background:var(--fog);
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.7'/%3E%3C/filter%3E%3Cpath filter='url(%23f)' d='M8 -10 C4 8 10 20 6 33 S10 55 5 68 S9 90 7 110 L120 110 L120 -10Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='f' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeGaussianBlur stdDeviation='1.7'/%3E%3C/filter%3E%3Cpath filter='url(%23f)' d='M8 -10 C4 8 10 20 6 33 S10 55 5 68 S9 90 7 110 L120 110 L120 -10Z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+body.about-open #aboutSide{transform:none}
+#aboutIn{position:absolute;inset:0;overflow-y:auto;padding:24px 28px 70px 62px;font-size:14px;line-height:1.6}
+#aboutIn .lhead{margin-bottom:4px}
+#aboutIn button{font:inherit;font-size:12px;color:var(--ink);background:transparent;border:1.2px solid light-dark(rgba(74,61,68,.5),rgba(236,232,222,.4));padding:3px 9px;border-radius:6px 10px 5px 9px/10px 6px 9px 5px;cursor:pointer}
+#aboutIn h2{font-size:14px;font-weight:700;letter-spacing:.08em;margin:22px 0 6px}
+#aboutIn p{margin:0 0 10px}
+#aboutIn .sw{display:grid;grid-template-columns:70px 1fr;gap:12px;align-items:center;margin:10px 0;font-size:13px;line-height:1.5}
+#aboutIn .sw svg{display:block}
+/* the sky carries no instructions: the legend and the step-by-step hints live on the opening screen and in about. set to block to bring them back */
+#legend,#hint{display:none}
+/* ---------- opening: a giant mosaic seed hangs still in the sky (before the collapse). you choose who it is for: to someone / to something.
+   then it spins, falls and plants itself in the ground where the dandelion will grow, and a question appears in the soil. see INTRO in the script ---------- */
+#intro{position:fixed;inset:0;z-index:30;pointer-events:none;transition:opacity .9s ease,visibility 0s .9s}
+#intro.gone{opacity:0;visibility:hidden}
+#introSeed{position:absolute;inset:0;width:100%;height:100%}
+#choose{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;font-size:17px;color:var(--ink);pointer-events:auto;transition:opacity .6s}
+#choose.off{opacity:0;pointer-events:none}
+/* not a switch: two words loose in the sky, and the mosaic patch drifts between them on its own, never quite settling,
+   like someone who hasn't decided. point at a word and it leans that way (still wavering); click and it settles. see WAVER in the script */
+#toPick{background:none;display:flex;align-items:baseline;gap:2px}
+#toPick .or,#choose .q{opacity:.5;font-size:15px}
+#toPick button{font:inherit;font-size:16px;padding:7px 12px;background:none;border:0;border-radius:0;color:var(--ink);cursor:pointer;opacity:.75;transition:opacity .4s}
+#toPick button:hover,#toPick button[aria-pressed=true]{opacity:1}
+#toPick button:focus-visible{outline:2px dashed var(--ink);outline-offset:-3px}
+#toPick .knob{transition:none;opacity:.75;background:var(--paper)}
+#toPick.settle .knob{transition:left .6s cubic-bezier(.3,1.3,.5,1),width .6s cubic-bezier(.3,1.3,.5,1)}
+body.intro #inner,body.intro #bar,body.intro .side,body.intro #ground span{opacity:0;pointer-events:none}
+#inner,#bar,.side{transition:opacity .8s}
+
+/* a word that already flew away: point at it in a sent letter and a little window of sky opens above it, with its seed still drifting through.
+   PEEK in the script: size of the window, how long one crossing takes */
+#peek{position:fixed;z-index:12;pointer-events:none;background:var(--skyBlock);border:1.5px solid var(--ink);opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+#peek.on{opacity:1;transform:none}
+#peek canvas{display:block}
+/* the visual research catalog: a whole page opened from about. each group of the Figma board is one strip, read top to bottom */
+#aboutIn #openCatalog{display:block;margin:10px 0 4px;font-size:13px;padding:6px 12px}
+#catalog{position:fixed;inset:0;z-index:60;background:var(--paper);overflow-y:auto;opacity:0;transition:opacity .4s}
+#catalog.on{opacity:1}
+#catIn{max-width:1120px;margin:0 auto;padding:30px 32px 90px}
+#catalog .chead{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:14px 0;background:var(--paper);font-size:15px;letter-spacing:.04em}
+#catalog .chead button{font:inherit;font-size:13px;color:var(--ink);background:transparent;border:1.2px solid rgba(74,61,68,.5);padding:3px 10px;border-radius:6px 10px 5px 9px/10px 6px 9px 5px;cursor:pointer}
+#catalog section{margin:34px 0 0}
+#catalog h3{font-size:14px;font-weight:400;letter-spacing:.05em;margin:0 0 12px;padding-bottom:8px;border-bottom:1.5px solid rgba(74,61,68,.25)}
+#catalog h3 span{display:inline-block;min-width:44px;opacity:.5}
+#catalog .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
+#catalog figure{margin:0}
+#catalog figure img{aspect-ratio:4/3;object-fit:cover;margin:0 0 8px}
+#catalog figcaption{font-size:12px;line-height:1.5;opacity:.8}
+#catalog figcaption b{display:block;font-weight:400;font-size:13px;opacity:1}
+#catalog .plink{color:inherit;text-decoration:none}
+#catalog .plink:hover img{transform:translateY(-3px)}
+#catalog .plink img{transition:transform .3s}
+#catalog img{display:block;width:100%;height:auto;margin:0 0 10px;border-radius:10px 6px 12px 7px/7px 11px 6px 10px;background:rgba(74,61,68,.06)}
+#catalog section.small>img{width:50%;min-width:min(100%,420px)}
+#aboutIn .essay p{margin:0 0 12px;text-indent:0}
+#aboutIn .refs{margin:0;padding:0 0 0 18px;font-size:12px;line-height:1.5;opacity:.8}
+#aboutIn .refs li{margin:0 0 6px}
+#aboutIn .refs a{color:inherit}
+#aboutIn .why{border:1.5px dashed light-dark(rgba(74,61,68,.4),rgba(236,232,222,.35));padding:12px 14px;opacity:.75;border-radius:11px 6px 13px 7px/7px 12px 6px 11px;font-style:italic}
+/* one button style for the side panels: a soft tinted patch, no hard outline (same as the sort pill) */
+#leafIn #toGarden,#leafIn #newLetter,#aboutIn #aboutClose,#aboutIn #openCatalog,#catalog #catClose{font:inherit;font-size:12.5px;line-height:1.3;color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent);border:0;border-radius:4px;padding:6px 12px;text-decoration:none;cursor:pointer;transition:background .25s}
+#leafIn #toGarden:hover,#leafIn #newLetter:hover,#aboutIn #aboutClose:hover,#aboutIn #openCatalog:hover,#catalog #catClose:hover,
+#leafIn #toGarden:focus-visible,#leafIn #newLetter:focus-visible,#aboutIn #aboutClose:focus-visible,#aboutIn #openCatalog:focus-visible,#catalog #catClose:focus-visible{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+#leafIn #newLetter{padding:9px 12px}
+/* list cards: the paper behind each card is drawn through the 6px mosaic, so its edge is soft and stepped like the rest of the page */
+#leafIn .card{position:relative;isolation:isolate;background:none}
+#leafIn .card::before{content:'';position:absolute;inset:2px;z-index:-1;background:var(--leafCard);border-radius:8px 12px 7px 11px/11px 7px 12px 8px;filter:url(#mosS);transition:background .3s;pointer-events:none}
+#leafIn .card:hover{background:none}
+#leafIn .card:hover::before{background:var(--leafCardHi)}
+#leafIn .card.on{box-shadow:none}
+#leafIn .card.on::before{box-shadow:inset 5px 0 0 var(--knob)}
+/* the soil block in each thumbnail fades out at its sides and bottom instead of stopping at a hard edge */
+#leafIn .card .th>svg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,#000 80%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(180deg,#000 80%,transparent);mask-composite:intersect}
+/* soft ink. SOFT_TEXT = how much text melts at rest (px of blur; 0 = always crisp) */
+:root{--SOFT_TEXT:.6px}
+/* soft at rest, comes into focus where you point: each paragraph, card or button sharpens under the pointer (or keyboard focus).
+   the letter you are writing stays sharp. touch screens (no hover) stay sharp too */
+@media (hover:hover){
+ #title,#hint,#aboutIn>*,#leafIn .lhead,#leafIn #sortRow,#leafIn #newLetter,#leafIn .grp,#leafIn .card,#leafIn .tokey,#bar button,#catalog .chead>*{filter:blur(var(--SOFT_TEXT));transition:filter .35s ease}
+ #title:hover,#hint:hover,#aboutIn>*:hover,#aboutIn>*:focus-within,#leafIn .lhead:hover,#leafIn .lhead:focus-within,#leafIn #sortRow:hover,#leafIn #sortRow:focus-within,#leafIn #newLetter:hover,#leafIn #newLetter:focus-visible,#leafIn .grp:hover,#leafIn .card:hover,#leafIn .card:focus-visible,#leafIn .tokey:hover,#bar button:hover,#bar button:focus-visible,#catalog .chead>*:hover,#catalog .chead>*:focus-visible{filter:none}
+}
+</style>
+<div id="sky"><div id="title">hesitate · a letter</div><div id="hint"></div></div>
+<svg id="groundArt" aria-hidden="true"></svg>
+<div id="ground" title="drag the ground"><span>↕ drag the ground</span></div>
+<div id="soil"><div id="inner">
+  <textarea id="ta" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="write a letter in the soil"></textarea>
+  <div id="line"></div>
+  <div id="strata"></div>
+</div></div>
+<div id="legend">only words you hesitated over grow on the dandelion　·　one small circle on the crown = one hesitation　·　the more you hesitated, the more breaths it takes, and the denser the dots it leaves</div>
+<div id="bar"><span id="meter" hidden title="breath"><i></i><b></b></span><button id="mic" hidden>turn on mic</button><button id="cancel" hidden>not yet</button><button id="again" hidden>write another</button><button id="send">grow</button><button id="blow" hidden title="hold to blow">hold<br>to blow</button></div>
+<label id="addr" hidden><span>to</span><input id="addrIn" type="email" autocomplete="email" spellcheck="false" placeholder="their email"></label>
+<canvas id="air"></canvas>
+<div id="fluffs" aria-hidden="true"></div>
+<div id="tip"></div>
+<div id="peek" aria-hidden="true"><canvas></canvas></div>
+<aside id="leafSide" class="side" aria-label="your seeds">
+ <div id="leafScroll" inert>
+  <div id="leafIn">
+   <div class="lhead"><b id="leafTitle">your seeds</b><button id="toGarden" type="button" aria-pressed="false">garden ⤢</button></div>
+   <div id="sortRow">sort by <div id="sortBy" class="pill"><span class="knob"></span><button type="button" data-s="time" aria-pressed="true">time</button><button type="button" data-s="hes" aria-pressed="false">hesitation</button></div></div>
+   <button id="newLetter" type="button">+ new</button>
+   <div id="cards"></div>
+  </div>
+ </div>
+ <button class="orb" id="orbL" type="button" aria-expanded="false" aria-label="your seeds"><i class="yarn"></i><svg class="ring" aria-hidden="true"></svg></button>
+</aside>
+<aside id="aboutSide" class="side" aria-label="about">
+ <button class="orb" id="orbR" type="button" aria-expanded="false" aria-label="why hesitate?"><i class="yarn"></i><svg class="ring" aria-hidden="true"></svg></button>
+ <div id="aboutBg"></div>
+ <div id="aboutIn" inert>
+  <div class="lhead"><b>about</b><button id="aboutClose" type="button">tuck away ›</button></div>
+  <button id="openCatalog" type="button">visual research catalog ⤢</button>
+  <h2>STEP BY STEP</h2>
+  <p><b>1 · Choose</b> who it’s for: <b>someone</b> or <b>something</b>.</p>
+  <p><b>2 · Write</b> in the soil. Anything you delete sinks into the ground, just below where it was.</p>
+  <p><b>3 · Grow.</b> The words you hesitated over grow into a dandelion.</p>
+  <p><b>4 · Hold to blow.</b> Hold space or the button (or blow into the mic), then let go. The words fly away and the letter is let go. Not ready? Press <b>not yet</b>.</p>
+  <p>Every letter is kept in <b>your seeds</b>, on the left.</p>
+  <h2>HOW IT WORKS</h2>
+  <p><b>A hesitation</b> is a delete or a pause (more than 1.4 seconds). Each one counts 1 and belongs to the nearest word. Deleting many letters in one go still counts 1.</p>
+  <p>Words with <b>2 or more</b> hesitations grow on the dandelion, up to 8. Each small circle on a word’s line is one hesitation.</p>
+  <p>The more you hesitated over a word, the bolder it is written, and the longer you need to hold before it flies. Long pauses make the stem taller.</p>
+  <p><b>The soil.</b> Each time you delete, a new layer forms (the colours just take turns). What happened next shapes the bump:</p>
+  <div class="sw"><svg width="70" height="34" viewBox="0 0 70 34" aria-hidden="true"><path d="M0 22 C16 22 20 6 34 6 C48 6 52 22 70 22 V30 H0Z" fill="#cbb6d8" fill-opacity=".8"/><text x="34" y="14" font-size="13" text-anchor="middle" dominant-baseline="middle" font-weight="700" fill="#4a3d44">e</text></svg><span><b>retyped</b> · the same letter typed back. Highest bump, bold letter.</span></div>
+  <div class="sw"><svg width="70" height="34" viewBox="0 0 70 34" aria-hidden="true"><path d="M0 22 C18 22 22 11 35 11 C48 11 52 22 70 22 V30 H0Z" fill="#cbb6d8" fill-opacity=".8"/><text x="35" y="17" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="#4a3d44" fill-opacity=".72" stroke="#4a3d44" stroke-opacity=".45" stroke-width=".35">a</text></svg><span><b>changed</b> · a different letter typed instead. Lower bump, outlined letter.</span></div>
+  <div class="sw"><svg width="70" height="34" viewBox="0 0 70 34" aria-hidden="true"><path d="M0 22 C20 22 24 16 34 16 C44 16 48 22 70 22 V30 H0Z" fill="#cbb6d8" fill-opacity=".8"/><text x="34" y="20" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="#4a3d44" fill-opacity=".32">s</text></svg><span><b>withdrew</b> · nothing typed back. Lowest bump, faint letter.</span></div>
+  <div class="sw"><svg width="70" height="34" viewBox="0 0 70 34" aria-hidden="true"><defs><pattern id="apz" width="4" height="4" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#b5b2ab"/><rect width="2" height="4" fill="#9a978f"/></pattern></defs><path d="M0 15 C20 13 46 17 70 14 V22 C46 23 22 20 0 22Z" fill="url(#apz)"/></svg><span><b>paused</b> · grey stripes. The longer the pause, the thicker the band.</span></div>
+  <p>These kinds only change how the soil looks, not the count.</p>
+  <h2>WHY</h2>
+  <div class="essay">
+   <p>In an interview, the novelist Kim Ae-ran said that what humans have and AI does not is hesitation. When we listen to someone talk about their pain, we swallow a sentence and weigh it before we speak, and this clumsy silence can sometimes comfort more than a fluent answer from AI. She gave the example of a news anchor: while reporting a death, he fell silent for almost 20 seconds. On television, silence counts as a broadcast accident, but everyone could see a real person standing there.</p>
+   <p>Before I send a message, I also stop to think. But once I press send, all of that is gone. The other person cannot see it, and a few days later even I forget how I hesitated and what I felt. I am not the only one: Das and Kramer found that over 17 days, 71% of users wrote something at least once and then did not post it.</p>
+   <p>The keys on our computers are all certain, because the computer was made as a tool for efficiency. In <i>Power Button</i>, Plotnick writes that a button is designed to finish the moment it is pressed, and we have always worked to reduce friction for users. I can&#39;t help asking: where is the place between sending and not sending? What lies between pressing and not pressing? What shape do certainty and hesitation take? When we talk to AI, we always get an answer that seems certain in a reasonable time. Slowly, we grow less patient with hesitation, and our lives fill up with the pursuit of efficiency.</p>
+   <p>Yet in many cases, hesitation is first of all care. Al-Saji describes a good hesitation as a way to “wait without projection.” Bourgault links it to what Weil calls attention: setting your own thoughts aside so that another person can come in. The swallowed sentence Kim Ae-ran talks about is one of those moments. When I stop before a word, it is often because I am wondering how the person reading it will feel. Objectively, hesitation also helps us decide better: Kim et al. found that when an AI said “I&#39;m not sure, but…”, people relied on it less blindly and got more answers right.</p>
+   <p>My project changed a lot. At first, I thought about how people rarely hesitate before blowing on a dandelion, but one breath is never enough, and it takes a few more. So I wondered what it would be like if sending were like blowing a dandelion away: while you blow, what will not fly off is your hesitation; once it flies, it turns into courage that pushes you across.</p>
+   <p>Later I began to think about how to make hesitation itself visible. In this project, the letter is written in the soil. Deleted letters do not disappear. They sink to the spot right below where they stood. Each round of deleting becomes a layer of colour, and each pause becomes a layer of grey. Deleting a letter and typing the same one back, changing it into a different one, and deleting it without ever writing it again each leave a different kind of trace. Like the crossed-out words in our childhood notebooks: clumsy, but ours.</p>
+   <p>Press grow, and the words you hesitated over grow into a dandelion; the more you hesitated, the heavier they are. Sending means blowing. The more hesitant a word, the longer the breath it needs, and you can blow away only half, or decide you are not ready. Once the seeds have flown, the words have been said, but the soil stays. The words were sent; the hesitation was kept, like the wall at the end of <i>In the Mood for Love</i>, where unspoken words are sealed inside.</p>
+   <p>Not every message needs this. Most of the time, a quick reply is fine. But some letters, like an apology, a thank-you that has waited too long, or something you are afraid to say, deserve more time than a single click.</p>
+   <p>Back to what Kim Ae-ran said: hesitation is something humans have and AI does not. I don&#39;t want our tools to learn to fake hesitation. I only hope they stop erasing ours, keeping the deleted words, giving the pauses some weight, and remembering for us before we forget.</p>
+  </div>
+  <h2>REFERENCES</h2>
+  <ol class="refs">
+   <li>Al-Saji, Alia. “A Phenomenology of Hesitation: Interrupting Racializing Habits of Seeing.” In <i>Living Alterities: Phenomenology, Embodiment, and Race</i>, edited by Emily S. Lee. SUNY Press, 2014.</li>
+   <li>Bourgault, Sophie. “Weil, Attention and Humility.” <i>Attention</i>, January 2025. <a href="https://attentionsw.org/weil-attention-and-humility/" target="_blank" rel="noopener">attentionsw.org/weil-attention-and-humility</a></li>
+   <li>Das, Sauvik, and Adam Kramer. “Self-Censorship on Facebook.” <i>Proceedings of the International AAAI Conference on Web and Social Media</i> 7 (2013): 120–127.</li>
+   <li>Kim, Ae-ran. Interview by Sohn Suk-hee. <i>Sohn Suk-hee's Questions</i> (손석희의 질문들). MBC, April 15, 2026.</li>
+   <li>Kim, Sunnie S. Y., Q. Vera Liao, Mihaela Vorvoreanu, Stephanie Ballard, and Jennifer Wortman Vaughan. “‘I'm Not Sure, But...’: Examining the Impact of Large Language Models' Uncertainty Expression on User Reliance and Trust.” <i>FAccT '24</i>, 822–835. 2024.</li>
+   <li>Plotnick, Rachel. <i>Power Button: A History of Pleasure, Panic, and the Politics of Pushing</i>. MIT Press, 2018.</li>
+   <li>Wong, Kar-wai, dir. <i>In the Mood for Love</i>. 2000.</li>
+  </ol>
+ </div>
+</aside>
+<div id="catalog" hidden aria-label="visual research catalog">
+ <div id="catIn">
+  <div class="chead"><b>visual research catalog · hesitate</b><button id="catClose" type="button">‹ back</button></div>
+  <section><h3><span>01</span>Causes: Why We Stop</h3><img src="catalog/02-1.jpg" width="1750" height="362" loading="lazy" decoding="async" alt=""><img src="catalog/02-2.jpg" width="1750" height="362" loading="lazy" decoding="async" alt=""><img src="catalog/02-3.jpg" width="1750" height="385" loading="lazy" decoding="async" alt=""><img src="catalog/02-4.jpg" width="1750" height="362" loading="lazy" decoding="async" alt=""><img src="catalog/02-5.jpg" width="1750" height="384" loading="lazy" decoding="async" alt=""></section>
+  <section><h3><span>02</span>Traces: What It Leaves Behind</h3><img src="catalog/03-1.jpg" width="1750" height="362" loading="lazy" decoding="async" alt=""><img src="catalog/03-2.jpg" width="1750" height="362" loading="lazy" decoding="async" alt=""><img src="catalog/03-3.jpg" width="1750" height="384" loading="lazy" decoding="async" alt=""><img src="catalog/03-4.jpg" width="1750" height="359" loading="lazy" decoding="async" alt=""><img src="catalog/03-5.jpg" width="1750" height="384" loading="lazy" decoding="async" alt=""></section>
+  <section><h3><span>03</span>Interfaces That Erase Hesitation: The Opposite</h3><img src="catalog/04-1.jpg" width="1750" height="362" loading="lazy" decoding="async" alt=""><img src="catalog/04-2.jpg" width="1750" height="361" loading="lazy" decoding="async" alt=""></section>
+  <section><h3><span>04</span>Visual Palette</h3><img src="catalog/05-1.jpg" width="1750" height="119" loading="lazy" decoding="async" alt=""><img src="catalog/05-2.jpg" width="1750" height="361" loading="lazy" decoding="async" alt=""><img src="catalog/05-3.jpg" width="1750" height="361" loading="lazy" decoding="async" alt=""><img src="catalog/05-4.jpg" width="1750" height="361" loading="lazy" decoding="async" alt=""><img src="catalog/05-5.jpg" width="1750" height="366" loading="lazy" decoding="async" alt=""><img src="catalog/05-6.jpg" width="1750" height="386" loading="lazy" decoding="async" alt=""><img src="catalog/05-7.jpg" width="1750" height="386" loading="lazy" decoding="async" alt=""><img src="catalog/05-8.jpg" width="1750" height="386" loading="lazy" decoding="async" alt=""><img src="catalog/05-9.jpg" width="1748" height="464" loading="lazy" decoding="async" alt=""></section>
+  <section><h3><span>05</span>Drawing Study</h3><img src="catalog/07-1.jpg" width="1750" height="346" loading="lazy" decoding="async" alt=""><img src="catalog/07-2.jpg" width="1750" height="1904" loading="lazy" decoding="async" alt=""></section>
+  <section><h3><span>ref</span>Design References: Dandelion &amp; Strata</h3><img src="catalog/ref-1.jpg" width="1750" height="1112" loading="lazy" decoding="async" alt=""><img src="catalog/ref-2.jpg" width="1750" height="546" loading="lazy" decoding="async" alt=""></section>
+  <section class="protos"><h3><span>·</span>Earlier prototypes</h3><div class="pgrid">
+   <a class="plink" href="https://www.figma.com/make/C7YzXlRvCKgmZlaPFhI3MM/Dandelion-of-Words-Prototype" target="_blank" rel="noopener"><figure><img src="catalog/proto-dandelion.jpg" width="583" height="513" loading="lazy" alt="Dandelion of Words prototype"><figcaption><b>Dandelion of Words ↗</b>every seed is a word; press and hold to take a breath, release to blow</figcaption></figure></a>
+   <a class="plink" href="https://www.figma.com/make/pNeuWxcd8VAB5wXOxY01qT/Knitted-Letter-Writing-Prototype" target="_blank" rel="noopener"><figure><img src="catalog/proto-knitted.jpg" width="738" height="556" loading="lazy" alt="Knitted Letter prototype"><figcaption><b>Knitted Letter ↗</b>a quiet place to write; the fabric stays still</figcaption></figure></a>
+   <a class="plink" href="https://claude.ai/artifact/5G1wq8GVDkzQyVtU99Esd2" target="_blank" rel="noopener"><figure><img src="catalog/proto-alien.jpg" width="606" height="444" loading="lazy" alt="Lessons in Hesitation"><figcaption><b>Lessons in Hesitation ↗</b>a field report from Earth: an alien learns to hesitate from three specimens</figcaption></figure></a>
+  </div></section>
+  <section><h3><span>06</span>Process: How the Concept Evolved</h3><img src="catalog/08-1.jpg" width="1750" height="601" loading="lazy" decoding="async" alt=""></section>
+  <section class="small"><h3><span>07</span>Final Work: Lessons in Hesitation</h3><img src="catalog/09-1.jpg" width="1750" height="185" loading="lazy" decoding="async" alt=""><img src="catalog/09-2.jpg" width="1750" height="642" loading="lazy" decoding="async" alt=""><img src="catalog/09-3.jpg" width="1750" height="535" loading="lazy" decoding="async" alt=""><img src="catalog/09-4.jpg" width="1750" height="642" loading="lazy" decoding="async" alt=""><img src="catalog/09-5.jpg" width="1750" height="642" loading="lazy" decoding="async" alt=""><img src="catalog/09-6.jpg" width="1750" height="642" loading="lazy" decoding="async" alt=""><img src="catalog/09-7.jpg" width="1750" height="160" loading="lazy" decoding="async" alt=""><img src="catalog/09-8.jpg" width="1750" height="452" loading="lazy" decoding="async" alt=""></section>
+  <section><h3><span>08</span>New Features: Lo-fi</h3><img src="catalog/10-1.jpg" width="1750" height="1385" loading="lazy" decoding="async" alt=""></section>
+ </div>
+</div>
+<div id="intro" aria-label="start">
+ <canvas id="introSeed" aria-hidden="true"></canvas>
+ <div id="choose"><span class="tolbl">to</span><div id="toPick" class="pill"><span class="knob"></span><button type="button" data-k="someone" aria-pressed="false">someone</button><span class="or">or</span><button type="button" data-k="something" aria-pressed="false">something</button></div><span class="q">?</span></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const MIN_IDX=2,MAX_SEEDS=8,TRAIL=['#7e6a92','ink','#c08a78'];
+const ta=$('#ta'),line=$('#line'),strata=$('#strata'),hint=$('#hint'),cv=$('#air'),ctx=cv.getContext('2d'),tip=$('#tip');
+/* colour field: only four tones for the strata, all sitting well on the olive soil: lavender, apricot, deep rose, chalk */
+const PAL=['#cbb6d8','#ecc8b4','#b9919c','#ddd2c3'];
+const seg=(window.Intl&&Intl.Segmenter)?new Intl.Segmenter('zh',{granularity:'word'}):null;
+const esc=c=>c.replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
+const GAP=1;
+let S,composing=false,skyH=Math.round(innerHeight*0.42),W=0,H=0,DPR=1,cw=16,held=false,ptrHeld=false,last=performance.now();
+const HINT={
+ write:'Write a letter in the soil. Deleted letters sink below where they were.<br>When you are done, press “grow”.',
+ grow:'The words you hesitated over grew out of the soil into a dandelion.',
+ blow:'Hold space (or hold the button, or breathe into the mic) to take a breath, and let go to blow.<br>The words you hesitated over least start trembling first; when they all tremble, it’s ready to go. You can also not send it yet.',
+ done:'All blown away. The letter is sent.<br>Its soil is kept with your letters, under <a href="#" class="toLeaf" data-cat="sent">flew away</a>.',
+ kept:'Not sent. You can keep writing it here.<br>It is also kept with your letters, under <a href="#" class="toLeaf" data-cat="kept">not sent yet</a>, dandelion and all, until you blow it.',
+ view:'This letter was sent. The words flew off; the soil stayed.'};
+
+/* who the writing is for, chosen on the opening screen: someone (a person: the address is asked when it is sent) or something (a thing, an idea, a day).
+   QUESTIONS: once chosen, one of these shows faintly in the soil, only as a spark to start from; it goes as soon as you type */
+const QUESTIONS={someone:['a sentence you never said to them','what you would tell them if they read it tomorrow','a thank-you you keep postponing','what you almost said last time'],
+ something:['what have you been hesitating about lately?','an idea you are not sure of yet','something you keep almost deciding','to a place, a season, or a habit']};
+const TO={kind:null,q:''};
+const addrEl=$('#addr'),addrOK=()=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($('#addrIn').value.trim());
+const pickQ=()=>{if(!TO.kind)return;const a=QUESTIONS[TO.kind];let q;do q=a[Math.floor(Math.random()*a.length)];while(a.length>1&&q===TO.q);TO.q=q};
+function reset(){
+ flushSave();pickQ();$('#addrIn').value='';
+ S={text:'',slots:[],vis:[],layers:[],roots:null,burst:-1,lastDel:false,lastKey:0,pendPause:0,phase:'write',seeds:[],t:0,stem:null,hot:null,dots:[],sentWithdraw:[]};
+ ta.value='';line.classList.remove('gone');
+ $('#send').hidden=false;$('#send').disabled=false;$('#again').hidden=true;$('#blow').hidden=true;$('#mic').hidden=true;$('#meter').hidden=true;$('#cancel').hidden=true;tip.style.display='none';
+ setHint('write');render();ta.focus();
+}
+function setHint(k,extra){hint.innerHTML=HINT[k]+(extra?'<br>'+extra:'')}function setSky(h){skyH=Math.max(110,Math.min(innerHeight-110,h));document.documentElement.style.setProperty('--skyH',skyH+'px')}
+function size(){DPR=devicePixelRatio||1;W=innerWidth;H=innerHeight;if(S&&S.stem)S.stem.x=W/2;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);setSky(skyH);
+ const m=document.createElement('span');m.textContent='MMMMMMMMMM';m.style.cssText='font-size:20px;position:absolute;visibility:hidden';line.appendChild(m);cw=m.offsetWidth/10;m.remove()}
+
+function words(t){
+ if(seg)return [...seg.segment(t)].filter(x=>x.isWordLike).map(x=>({w:x.segment,i:x.index,len:x.segment.length}));
+ const o=[];t.replace(/\S+/g,(m,i)=>{o.push({w:m,i,len:m.length})});return o;
+}
+/* w (0–1 hesitation) -> font axes. font-weight is set too so Chinese (system fallback font, no variable axes) still gets heavier */
+const FONT={wght:[280,560],wdth:[92,118],style(w){const g=Math.round(this.wght[0]+(this.wght[1]-this.wght[0])*w),d=(this.wdth[0]+(this.wdth[1]-this.wdth[0])*w).toFixed(1);
+  return `font-variation-settings:'wght' ${g},'wdth' ${d};font-weight:${g}`}};
+/* positions are slots, not character indices, so editing mid-sentence never shifts what happened elsewhere.
+   slot = {ch, cols (deleted letters that sank here, newest first), pause (seconds of pausing before it), pauseN (how many pauses)}.
+   deleting a letter leaves its slot as a ghost (ch:null) at the same spot; typing there again fills the ghost.
+   every deleted letter gets a kind:
+     back     来回  the same letter was typed again in that spot (compared with the most recent letter deleted there)
+     change   改口  a different letter was typed in that spot
+     withdraw 收回  the spot stayed empty until sending (still-unsorted deletions become withdraw on send;
+                    while writing they show as withdraw)
+   S.vis = the visible slots, S.vis[i] <-> S.text[i] */
+const newSlot=ch=>({ch,cols:[],pause:0,pauseN:0});
+const KINDS=['back','change','withdraw'];
+
+/* hesitation index per word = deleted letters + pauses, added straight, no weights.
+   every slot with deletions or pauses belongs to the nearest word (spaces and spots past the end included;
+   a ghost counts as sitting in the gap before the next visible letter, ties go to the earlier word).
+   lvl = min(6, index) shapes the colour block; w = min(1, index/6) is only for type weight and how long it takes to blow away */
+function wordStats(ws){
+ const st=ws.map(()=>({del:0,back:0,change:0,withdraw:0,pn:0,ps:0,layers:new Map(),slots:[]}));
+ if(ws.length){let vi=0;
+  S.slots.forEach(sl=>{
+   const x=sl.ch!=null?vi:vi-.5;if(sl.ch!=null)vi++;
+   if(!sl.cols.length&&!sl.pauseN)return;
+   let b=0,bd=1e9;ws.forEach((o,k)=>{const e=o.i+o.len-1,d=x<o.i?o.i-x:x>e?x-e:0;if(d<bd){bd=d;b=k}});
+   const s=st[b];s.slots.push(sl);s.pn+=sl.pauseN;s.ps+=sl.pause;
+   sl.cols.forEach(c=>{s.del++;s[c.kind||'withdraw']++;s.layers.set(c.L,(s.layers.get(c.L)||0)+1)});
+  });}
+ st.forEach(s=>{
+  /* one run of deleting = 1, however many letters it took (so long words aren't heavier by default) */
+  s.runs=s.layers.size;s.idx=s.runs+s.pn;s.lvl=Math.min(6,s.idx);s.w=Math.min(1,s.idx/6);
+  /* base shape = whichever of back / change / withdraw / pause happened most (ties: in that order) */
+  let f=['back',s.back];[['change',s.change],['withdraw',s.withdraw],['pause',s.pn]].forEach(o=>{if(o[1]>f[1])f=o});s.fam=f[0];
+  /* colour = the layer this word lost the most letters to; pause-only words take the pause grey */
+  let bl=null,bn=0;s.layers.forEach((n,L)=>{if(n>bn){bn=n;bl=L}});s.color=bl?bl.color:'#a5a29b';
+ });
+ return st;
+}
+
+/* ---------- writing ---------- */
+function addDel(sl,ch){const k={type:'del',ch,slot:sl,color:PAL[S.burst%PAL.length],kind:null,L:S.layers[0]};sl.cols.unshift(k);S.layers[0].chars.push(k)}
+function onInput(){
+ if(S.phase!=='write'){ta.value=S.text;return}
+ const nv=ta.value,ov=S.text;let p=0,s=0;
+ while(p<ov.length&&p<nv.length&&ov[p]===nv[p])p++;
+ while(s<ov.length-p&&s<nv.length-p&&ov[ov.length-1-s]===nv[nv.length-1-s])s++;
+ const del=ov.slice(p,ov.length-s),ins=nv.slice(p,nv.length-s),V=S.vis;
+ let pz=0,pauseSlot=null;
+ if(S.pendPause>0&&(del||ins)){pz=S.pendPause;S.pendPause=0;S.layers.unshift({type:'pause',sec:pz,seed:Math.random()*9})}
+ if(del){if(!S.lastDel||!S.layers[0]||S.layers[0].type!=='del'){S.burst++;S.layers.unshift({type:'del',color:PAL[S.burst%PAL.length],chars:[],seed:Math.random()*9})}
+  for(let k=del.length-1;k>=0;k--){addDel(V[p+k],del[k]);V[p+k].ch=null}
+  pauseSlot=V[p];S.lastDel=true}
+ if(ins){
+  /* the gap at visible position p: right after the visible slot p-1; ghosts sitting there are filled first */
+  const NV=S.slots.filter(x=>x.ch!=null);let j=p>0?S.slots.indexOf(NV[p-1])+1:0;
+  for(let k=0;k<ins.length;k++,j++){
+   if(j<S.slots.length&&S.slots[j].ch==null){const sl=S.slots[j],kd=sl.cols[0]&&sl.cols[0].ch===ins[k]?'back':'change';
+    sl.cols.forEach(c=>{if(!c.kind)c.kind=kd});sl.ch=ins[k]}
+   else S.slots.splice(j,0,newSlot(ins[k]));
+   if(!pauseSlot)pauseSlot=S.slots[j];
+  }
+  S.lastDel=false}
+ if(pz&&pauseSlot){pauseSlot.pause+=pz;pauseSlot.pauseN++}
+ S.vis=S.slots.filter(x=>x.ch!=null);S.text=nv;render();queueSave();
+}
+/* caret mirroring (from lessons/strata.html): the longer you pause, the slower and fainter the caret blinks */
+let lastAct=performance.now(),cphase=0;
+const touch=()=>{lastAct=performance.now();cphase=0};
+function caretTick(now,dt){
+ const c=document.getElementById('caret');if(!c)return;
+ const k=Math.max(0,Math.min(1,(now-lastAct-1200)/8000)),ease=k*k*(3-2*k);
+ cphase+=dt*1000/(1060+ease*2600);
+ c.style.opacity=cphase%1<.57?(1-ease*.5).toFixed(2):'0';
+}
+ta.addEventListener('compositionstart',()=>composing=true);
+ta.addEventListener('compositionend',()=>{composing=false;onInput()});
+ta.addEventListener('input',()=>{touch();composing?renderLine():onInput()});
+ta.addEventListener('keydown',e=>{
+ touch();
+ const now=performance.now();
+ if(S.lastKey&&S.text.length&&now-S.lastKey>1400)S.pendPause=(now-S.lastKey)/1000;
+ S.lastKey=now;
+});
+['keyup','click','select'].forEach(ev=>ta.addEventListener(ev,()=>{if(S.phase==='write'){renderLine();if(ev!=='keyup')touch()}}));
+$('#soil').addEventListener('pointerdown',e=>{if(S.phase==='write')setTimeout(()=>ta.focus(),0)});
+
+function renderLine(){
+ const t=composing?ta.value:S.text,wt=new Array(t.length).fill(0);
+ const ws=words(S.text),st=wordStats(ws),hot=S.hot||new Set();
+ ws.forEach((o,k)=>{for(let i=o.i;i<o.i+o.len&&i<t.length;i++)wt[i]=st[k].w});
+ /* a sent letter saved without its writing state (older ones, the example): weights come from its grown words */
+ if(S.view&&!S.view.state){const nm=new Map((S.view.words||[]).map(w=>[w.w,w.idx]));ws.forEach(o=>{if(nm.has(o.w))for(let i=o.i;i<o.i+o.len;i++)wt[i]=Math.min(1,nm.get(o.w)/6)})}
+ const car=S.phase==='write'?ta.selectionStart:-1;let h='',run=false;
+ /* every character is its own span (the strata need its position); latin words are wrapped so lines only break between words.
+    a newline keeps an empty span so indices still match the text */
+ for(let i=0;i<=t.length;i++){
+  if(i===car)h+='<span id="caret"></span>';
+  if(i>=t.length)break;
+  const ch=t[i],wl=/[A-Za-z0-9\u00C0-\u024F'’-]/.test(ch);
+  if(run&&(!wl||ch==='\n')){h+='</span>';run=false}
+  if(ch==='\n'){h+='<span class="c nl"></span><br>';continue}
+  if(wl&&!run){h+='<span class="wd">';run=true}
+  h+=`<span class="c${hot.has(i)?' h':''}" style="${FONT.style(wt[i])}">${ch===' '?'&nbsp;':esc(ch)}</span>`;
+ }
+ if(run)h+='</span>';
+ if(!t.length)h+='<span id="ph">'+(TO.q?'[ '+esc(TO.q)+' ]':'maybe… a word or two, if you want')+'</span>';
+ line.innerHTML=h;
+}
+/* strata edges: soft hills, like the ground above. a smooth curve through every few samples (midpoint quadratics) */
+const SOIL={smooth:3,crinkle:4,felt:4.6,sat:1,opacity:.9,seam:0,mist:2,mosaic:4};
+/* TWEAK: SOIL.smooth   how many samples are merged into one curve point (higher = rounder, lazier hills)
+          SOIL.crinkle  how crumpled the edges are · SOIL.felt  felt speckle (lower = more white specks)
+          SOIL.sat      colour saturation of the layers (1 = the original riso colours, lower = more muted)
+          SOIL.opacity  how solid the layers are · SOIL.seam  how visible the pale line between layers is (0 = none) */
+function edgePath(a,N,STEP,rev){
+ const k=SOIL.smooth,pts=[];for(let j=0;j<N;j+=k)pts.push([j*STEP,a[j]]);if((N-1)%k)pts.push([(N-1)*STEP,a[N-1]]);
+ if(rev)pts.reverse();const f=v=>v.toFixed(1);
+ let d=(rev?' L':'M')+f(pts[0][0])+' '+f(pts[0][1]);
+ for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;d+=` Q${f(pts[i][0])} ${f(pts[i][1])} ${f(mx)} ${f(my)}`}
+ const L=pts[pts.length-1];return d+` L${f(L[0])} ${f(L[1])}`;
+}
+/* crinkled edges + muted colour + felt speckle (white specks knocked out of the ink) */
+/* SOIL.mist = how much the layers melt before sampling (px) · SOIL.mosaic = size of the squares (px); letters stay sharp on top */
+/* volume of the ground: VOL.hi / lo = how bright the top rim / dark the base shadow of each stratum */
+const VOL={on:false,hi:.4,hiW:3,hiIn:2,lo:.3,loW:5,loIn:3,min:8};
+const RISO_FILTER=`<filter id="riso" x="-3%" y="-20%" width="106%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${SOIL.mist}" result="b"/><feFlood x="0" y="0" width="1" height="1" flood-color="#fff"/><feComposite width="${SOIL.mosaic}" height="${SOIL.mosaic}"/><feTile result="g"/><feComposite in="b" in2="g" operator="in"/><feMorphology operator="dilate" radius="${SOIL.mosaic/2}"/></filter>`;
+function renderStrata(){
+ if(S.view&&!S.view.state){const e=S.view,h=(e.h||30)+30;strata.style.height=h+'px';
+  strata.innerHTML=`<svg width="${strata.clientWidth}" height="${h}" style="position:absolute;left:0;top:0;overflow:visible">${e.svg||''}</svg>`;return}
+ const sp=line.querySelectorAll('.c'),n=sp.length;
+ const lastR=n?sp[n-1].offsetLeft+sp[n-1].offsetWidth:0;
+ /* where each slot sits: a visible slot under its letter; a run of ghosts starts at the gap and spreads right, one cell each.
+    _vi is the slot's position in letters, used to find the nearest word */
+ let vi=0,run=0;
+ S.slots.forEach(sl=>{
+  if(sl.ch!=null){const e=sp[vi];sl._x=e?e.offsetLeft:lastR+run*cw;sl._w=e?e.offsetWidth:cw;sl._vi=vi;vi++;run=0}
+  else{sl._x=(vi<n?sp[vi].offsetLeft:lastR)+run*cw;sl._w=cw;sl._vi=vi+run;run++}
+ });
+ /* each layer = one continuous curved band across the soil; newest on top pushes older ones down;
+    wherever letters were deleted the band swells, so repeated deletions at one spot pile into a mound */
+ const STEP=4,Wd=Math.max(strata.clientWidth,lastR+160),N=Math.ceil(Wd/STEP)+1;
+ /* top/bot = the boundaries as computed; dtop/dbot = what is drawn,
+    each deletion layer at least 7 px thick so none disappears */
+ let top=new Float32Array(N),dtop=new Float32Array(N),fills='',lines='',texts='';
+ S.layers.forEach(L=>{
+  /* a pause band is as thick as the pause was long: 1.2 px per second (at least one 3 px row, at most 18 px),
+     with only a slight wobble so its width still reads as time */
+  /* pause bands: 0.6 px per second, at most 9 px, and no forced minimum row when snapping:
+     a short pause is a thin broken grey line, only a long one becomes a solid band
+     (typing Chinese pauses at nearly every word, so they must stay thin) */
+  const pz=L.type==='pause',th=new Float32Array(N),base=pz?Math.min(9,L.sec*.6):2.5,wob=pz?.4:1;
+  for(let j=0;j<N;j++){const x=j*STEP;th[j]=base*(1+wob*(.35*Math.sin(x/61+L.seed)+.15*Math.sin(x/23+L.seed*2)))}
+  /* back swells highest, change less, withdraw (and not-yet-sorted) least */
+  if(L.type==='del')L.chars.forEach(c=>{const x=c.slot._x,w=c.slot._w;c.cx=x+w/2;const amp=c.kind==='back'?22:c.kind==='change'?17:11,sg=Math.max(9,w*.85);
+   for(let j=0;j<N;j++){const d=(j*STEP-c.cx)/sg;th[j]+=amp*Math.exp(-d*d/2)}});
+  const bot=top.map((v,j)=>v+th[j]);
+  /* deletion layers keep at least 7 px so their letters have somewhere to sit; pause layers may thin to nothing */
+  const dbot=bot.map((v,j)=>Math.max(dtop[j]+(pz?0:7),v));
+  const d=edgePath(dtop,N,STEP,false)+edgePath(dbot,N,STEP,true)+'Z';
+  fills+=L.type==='pause'?`<path d="${d}" fill="url(#pz)"/>`:`<path d="${d}" fill="${L.color}" fill-opacity="${SOIL.opacity}"/>`;
+  lines+=`<path d="${edgePath(dbot,N,STEP,false)}" fill="none" stroke="#fbf9f2" stroke-opacity="${SOIL.seam}" stroke-width="1.6" stroke-linecap="round"/>`;
+  /* volume: a light rim just under each layer's top, a shadow just above its base */
+  /* only where the layer swells (a hesitation) thicker than VOL.min, so thin flat layers don't turn into stripes;
+     the light and shadow fade in with the swelling */
+  if(VOL.on){const seg=(ys,ok)=>{let d='',on=false;for(let j=0;j<N;j++){if(ok(j)){d+=(on?'L':'M')+(j*STEP)+' '+ys[j].toFixed(1);on=true}else on=false}return d};
+   const t=j=>dbot[j]-dtop[j];
+   [[.5,1],[1,.6]].forEach(([lv,k])=>{const ok=j=>t(j)>VOL.min*lv*1.6;
+    lines+=`<path d="${seg(dtop.map((v,j)=>v+Math.min(VOL.hiIn,t(j)*.25)),ok)}" fill="none" stroke="#fff" stroke-opacity="${VOL.hi*k}" stroke-width="${VOL.hiW}"/>`;
+    lines+=`<path d="${seg(dbot.map((v,j)=>v-Math.min(VOL.loIn,t(j)*.3)),ok)}" fill="none" stroke="#3b2f33" stroke-opacity="${VOL.lo*k}" stroke-width="${VOL.loW}"/>`})}
+  if(L.type==='del')L.chars.forEach(c=>{const j=Math.min(N-1,Math.round(c.cx/STEP));c.cy=(dtop[j]+dbot[j])/2;
+   /* letters: back darkest and boldest, change in between, withdraw faintest */
+   const look=c.kind==='back'?'fill-opacity=".95" font-weight="700"':c.kind==='change'?'fill-opacity=".72" stroke="#4a3d44" stroke-opacity=".45" stroke-width=".35"':'fill-opacity=".32"';
+   texts+=`<text x="${c.cx}" y="${c.cy.toFixed(1)}" font-size="13" text-anchor="middle" dominant-baseline="middle" fill="#4a3d44" ${look}>${esc(c.ch)}</text>`});
+  top=bot;dtop=dbot;
+ });
+ const paths=`<g filter="url(#riso)">${fills}${lines}</g>`;
+ let roots='',maxY=0;dtop.forEach(v=>maxY=Math.max(maxY,v));
+ strata.style.height=(maxY+30)+'px';
+ strata.innerHTML=`<svg width="${Wd}" height="${maxY+30}" style="position:absolute;left:0;top:0;overflow:visible"><defs><pattern id="pz" width="5" height="4" patternUnits="userSpaceOnUse"><rect width="5" height="4" fill="#b8b5ad"/><rect width="2" height="4" fill="#a6a39b"/></pattern>${RISO_FILTER}</defs>${paths}${texts}${roots}</svg>`;
+}
+/* the soil is only as tall as what is written in it (plus room for the buttons), so there is no big empty ground;
+   it grows as the letter and its strata grow, up to 70% of the window. once the ground is dragged by hand, it stays where it was put */
+let skyHand=false;
+function fitSoil(){if(skyHand||S.phase!=='write'&&S.phase!=='view')return;const need=line.offsetHeight+strata.offsetHeight+28+12+90;setSky(innerHeight-Math.min(innerHeight*.7,Math.max(170,need)))}
+function render(){renderLine();renderStrata();fitSoil()}
+
+/* ---------- germinate ---------- */
+$('#send').addEventListener('click',()=>{
+ if(S.phase!=='write'||!S.text.trim())return ta.focus();
+ flushSave();ta.blur();S.phase='grow';
+ /* deletions whose spot was never written again are withdrawals */
+ S.sentWithdraw=[];S.slots.forEach(sl=>sl.cols.forEach(c=>{if(!c.kind){c.kind='withdraw';S.sentWithdraw.push(c)}}));
+ let ws=words(S.text);if(!ws.length)ws=[{w:S.text.trim(),i:0,len:S.text.length}];
+ /* only the words hesitated over at least MIN_IDX times grow on the dandelion (at most MAX_SEEDS, the most hesitant first);
+    if none were, the single most hesitated word does, so there is always something to blow */
+ const st0=wordStats(ws);let pick=ws.map((o,k)=>k).filter(k=>st0[k].idx>=MIN_IDX).sort((a,b)=>st0[b].idx-st0[a].idx).slice(0,MAX_SEEDS).sort((a,b)=>a-b);
+ if(!pick.length){let b=0;st0.forEach((x,k)=>{if(x.idx>st0[b].idx)b=k});pick=[b]}
+ S.hot=new Set();pick.forEach(k=>{for(let i=ws[k].i;i<ws[k].i+ws[k].len;i++)S.hot.add(i)});
+ ws=pick.map(k=>ws[k]);
+ render();
+ const sp=line.querySelectorAll('.c'),n=ws.length,st=wordStats(ws);let totRe=0,totPause=0;
+ S.slots.forEach(sl=>{totPause+=sl.pause;sl.cols.forEach(c=>{if(c.kind!=='withdraw')totRe++})});
+ /* the crown is not symmetric: a random turn, each ray nudged inside its own sector, each a different length */
+ const rot=rnd(0,Math.PI*2);
+ S.seeds=ws.map((o,k)=>{
+  const s=st[k],a=sp[o.i].getBoundingClientRect(),b=sp[o.i+o.len-1].getBoundingClientRect();
+  /* every word sits the same distance from the centre.
+     marks: one small hollow circle per unit of hesitation index (max 12), scattered along the word's arc, fixed once */
+  /* tuft: a little 2-3 bump curl at the tip of the ray; dash: each ray's own hand-drawn dash rhythm */
+ const tuft={n:Math.random()<.5?2:3,rr:rnd(3.5,5)},dash=[rnd(6,10),rnd(4,7)];
+ const nm=Math.min(12,s.idx),marks=Array.from({length:nm},(_,j)=>({t:.3+.62*(j+.5)/nm,off:(j%2?1:-1)*(2+Math.random()*5)}));
+  return{no:k+1,marks,tuft,dash,bend:rnd(-10,10),word:o.w,i:o.i,len:o.len,idx:s.idx,lvl:s.lvl,w:s.w,fam:s.fam,color:s.color,del:s.del,back:s.back,change:s.change,withdraw:s.withdraw,pn:s.pn,ps:s.ps,
+   nodes:[].concat(...s.slots.map(sl=>sl.cols.filter(c=>c.cy!=null))),
+   ang:rot+(k+.5+rnd(-.38,.38))/n*Math.PI*2,r:72*PLANT*rnd(.68,1.18),acc:0,res:.5+Math.min(4,s.idx*.35),att:true,sx:(a.left+b.right)/2,sy:a.top+20,x:0,y:0,vx:0,vy:0,ph:Math.random()*6.28};
+ });
+ /* reopened from the leaf: the crown comes back the way it was */
+ if(S.shape&&S.shape.length===S.seeds.length&&S.shape.every((w,k)=>w.w===S.seeds[k].word))S.seeds.forEach((s,k)=>{s.ang=S.shape[k].a;s.r=72*PLANT*S.shape[k].rl});S.shape=null;
+ const a=sp[0].getBoundingClientRect(),b=sp[sp.length-1].getBoundingClientRect();
+ /* a few stray tufts floating inside the crown, between the rays */
+ S.loose=Array.from({length:Math.min(5,Math.ceil(n/2))},(_,k)=>({ang:-Math.PI+(k+.5+rnd(-.2,.2))/Math.ceil(n/2)*Math.PI*2+Math.PI/n,rad:rnd(.45,.8),n:Math.random()<.5?2:3,rr:rnd(3,4.5)}));
+ /* pauses make the stem taller */
+ const lr=line.getBoundingClientRect();
+ S.stem={x:W/2,len:Math.min(300,130+totPause*9),bend:rnd(-8,8)};
+ S.t=0;line.classList.add('gone');$('#send').disabled=true;$('#cancel').hidden=false;setHint('grow');
+ S.seeds.forEach(s=>{const g=new Map();s.nodes.forEach(k=>{if(!g.has(k.L))g.set(k.L,[]);g.get(k.L).push(k)});
+  s.groups=[...g.values()].map(m=>({m,cx:m.reduce((a,k)=>a+k.cx,0)/m.length,cy:m.reduce((a,k)=>a+k.cy,0)/m.length})).sort((a,b)=>a.cy-b.cy)});
+ buildRoots();
+});
+function wordAnchor(s){const sp=line.querySelectorAll('.c');if(!sp[s.i])return null;const a=sp[s.i].getBoundingClientRect(),b=sp[s.i+s.len-1].getBoundingClientRect();return{x:(a.left+b.right)/2,top:a.top+6,bot:a.bottom-6}}
+/* roots: one origin under the sentence; each word sends a root toward where its deleted letters sank,
+   curving, tapering, branching, with a small hook at the tip. Built once (relative to the strata box) so it stays still. */
+function rnd(a,b){return a+Math.random()*(b-a)}
+function cr(P){const o=[];for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;
+ for(let t=0;t<1;t+=1/8){const t2=t*t,t3=t2*t;o.push([.5*(2*p1[0]+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),.5*(2*p1[1]+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)])}}
+ o.push(P[P.length-1]);return o}
+function twig(x,y,ang,len,w,depth){
+ const P=[[x,y]];let a=ang,cx=x,cy=y,n=4;for(let k=0;k<n;k++){a+=rnd(-.35,.35)+.12*Math.sign(Math.PI/2-a);cx+=Math.cos(a)*len/n;cy+=Math.sin(a)*len/n;P.push([cx,cy])}
+ const r={pts:cr(P),w,kids:[]};
+ if(depth>0)for(let k=2;k<r.pts.length-2;k+=5)if(Math.random()<.5){const q=r.pts[k],d=Math.atan2(r.pts[k+1][1]-q[1],r.pts[k+1][0]-q[0]);r.kids.push({at:k,r:twig(q[0],q[1],d+rnd(.5,1)*(Math.random()<.5?-1:1),len*rnd(.3,.5),w*.5,depth-1)})}
+ return r;
+}
+function buildRoots(){
+ const sr=strata.getBoundingClientRect(),lr=line.getBoundingClientRect();
+ const ox=S.stem.x-sr.left,oy=lr.bottom-sr.top-14;S.rootOrigin=[ox,oy];S.roots=[];
+ S.seeds.forEach((s,k)=>{
+  const w=wordAnchor(s),wx=w?w.x-sr.left:ox;
+  const P=[[ox,oy],[ox+(wx-ox)*.35,oy+18+rnd(0,10)]];
+  (s.groups||[]).forEach(g=>P.push([g.cx+rnd(-6,6),g.cy+rnd(-3,3)]));
+  if(P.length===2)P.push([ox+(wx-ox)*.45+rnd(-10,10),oy+rnd(60,95)]);
+  const L=P[P.length-1],M=P[P.length-2],d=Math.atan2(L[1]-M[1],L[0]-M[0]);
+  P.push([L[0]+Math.cos(d)*22,L[1]+Math.sin(d)*22]);
+  const hk=d+(wx<ox?-1:1)*1.1;P.push([P[P.length-1][0]+Math.cos(hk)*7,P[P.length-1][1]+Math.sin(hk)*7]);
+  const r={pts:cr(P),w:1.2+Math.min(2,s.idx*.18),kids:[]};
+  for(let i=6;i<r.pts.length-6;i+=Math.round(rnd(9,15))){const q=r.pts[i],q2=r.pts[i+1],dd=Math.atan2(q2[1]-q[1],q2[0]-q[0]);
+   r.kids.push({at:i,r:twig(q[0],q[1],dd+rnd(.6,1.2)*(Math.random()<.5?-1:1),rnd(14,34)*(1-i/r.pts.length*.5),r.w*.45,1)})}
+  S.roots.push(r);
+ });
+}
+/* the stem stops below the crown, so the head sits higher: crown radius + gap + visible stem */
+/* a light breeze: the head leans a few px side to side on two slow, out-of-step swells, the tufts ripple,
+   and the white marks catch the sun as each gust passes over them.
+   BREEZE.amp = how far the head leans (px, for a 200 px stem) · speed = how quick the swells are
+   flutter = how much each tuft ripples (radians) · glint = how often a mark flashes (0..1, higher = rarer) · dim = how bright a mark is between flashes (0..1) */
+const BREEZE={amp:7,speed:.55,flutter:.05,glint:.85,dim:.85};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function breeze(t){if(RM)return 0;t=t??performance.now()/1000;const v=BREEZE.speed;return Math.sin(t*v)*.65+Math.sin(t*v*2.3+1.3)*.25+Math.sin(t*v*5.1+.4)*.1}
+function head(){const len=Math.max(40,Math.min((S.stem.len+84)*PLANT,skyH-110));return{x:S.stem.x+BREEZE.amp*breeze()*len/200,y:skyH-len+Math.abs(breeze())*BREEZE.amp*.08*len/200}}
+function ink(a){return getComputedStyle(document.documentElement).colorScheme==='dark'||matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'?`rgba(236,232,222,${a})`:`rgba(74,61,68,${a})`}
+/* ---------- crown, hand-drawn ----------
+   each word: a dashed ray out of the head, a little curl of fluff at its tip (2-3 bumps facing outward),
+   then its number and the word. hesitation = small hollow circles in the word's colour along its ray,
+   one per unit of index (deleted letters + pauses). the curl fades and breaks up as the word loosens */
+function tuftAt(x,y,dir,n,rr){
+ const px=-Math.sin(dir),py=Math.cos(dir);ctx.beginPath();
+ for(let i=0;i<n;i++){const o=(i-(n-1)/2)*2*rr,cx=x+px*o,cy=y+py*o;
+  ctx.moveTo(cx+Math.cos(dir-Math.PI/2)*rr,cy+Math.sin(dir-Math.PI/2)*rr);ctx.arc(cx,cy,rr,dir-Math.PI/2,dir+Math.PI/2)}
+ ctx.stroke();
+}
+function drawLoose(h,a){
+ if(!S.loose||a<=0)return;ctx.save();ctx.strokeStyle=ink(.8*a);ctx.lineWidth=1.6;ctx.lineCap='round';
+ const R=72;S.loose.forEach(l=>tuftAt(h.x+Math.cos(l.ang)*R*l.rad,h.y+Math.sin(l.ang)*R*l.rad,l.ang,l.n,l.rr));ctx.restore();
+}
+/* ---------- pixel blur: a word is drawn at low resolution and blown up without smoothing, like a photo losing detail.
+   the more a word was hesitated over, the bigger its pixels; blowing on it and flying away make them bigger still until it is gone.
+   PIX.perLvl  extra pixel size per hesitation level (lvl 0 = sharp) · PIX.blow  extra size while it is being blown loose
+   PIX.fly     extra size per second in flight · PIX.max  size at which a flying word has dissolved · PIX.cut  alpha threshold, 0 = soft averaged tones like a photo mosaic (>0 gives hard game-like blocks)
+   PIX.grow    font px added per hesitation level: a hesitant word looms larger but coarser, so its blocks still read as letters */
+const pixFont=s=>(13+(s.lvl||0)*PIX.grow).toFixed(1)+'px "Courier Prime","Courier New",monospace';
+const PIX={perLvl:0,blow:0,fly:1.6,max:10,cut:0,grow:1.2};
+const pixC=document.createElement('canvas'),pixG=pixC.getContext('2d',{willReadFrequently:true});
+function pixText(txt,x,y,font,col,px,align){
+ if(px<1.6){ctx.save();ctx.font=font;ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillStyle=col;ctx.fillText(txt,x,y);ctx.restore();return}
+ ctx.save();ctx.font=font;const fs=parseFloat(font),w=ctx.measureText(txt).width+4,h=fs*1.5,cw=Math.max(1,Math.ceil(w/px)),ch=Math.max(1,Math.ceil(h/px));
+ pixC.width=cw;pixC.height=ch;pixG.clearRect(0,0,cw,ch);pixG.save();pixG.scale(cw/w,ch/h);pixG.font=font;pixG.textBaseline='middle';pixG.fillStyle='#000';pixG.fillText(txt,2,h/2);pixG.restore();
+ if(PIX.cut>0){const im=pixG.getImageData(0,0,cw,ch),d=im.data;for(let i=3;i<d.length;i+=4)d[i]=d[i]>PIX.cut*255?255:0;pixG.putImageData(im,0,0)}
+ pixG.globalCompositeOperation='source-in';pixG.fillStyle=col;pixG.fillRect(0,0,cw,ch);pixG.globalCompositeOperation='source-over';
+ const x0=align==='center'?x-w/2:x-2;ctx.imageSmoothingEnabled=false;ctx.drawImage(pixC,0,0,cw,ch,x0,y-h/2,cw*px,ch*px);ctx.restore();
+}
+/* ---------- figurative dandelion, seen at low resolution ----------
+   a real-looking plant (toothed leaves, a pale green hollow stem, little bracts under the head, a grey puffball of
+   seeds with umbrella hairs) is painted onto a small canvas and blown up without smoothing: a soft photographic mosaic.
+   the more the letter was hesitated over, the coarser the squares; blowing it apart coarsens it further.
+   FIG       false = back to the line diagram
+   DAND.base square size (px) for a letter written without hesitation · DAND.perLvl extra px per average hesitation level
+   DAND.blow extra px once all seeds are gone
+   DAND.tuftW / tuftWPer  half-width (radians) of a word's tuft, and how much wider per hesitation level
+   DAND.tuftN / tuftNPer  seeds in a word's tuft, and how many more per hesitation level · DAND.stray [min,max] small random tufts */
+const FIG=true;
+/* PLANT = how big the dandelion is (1 = as it was). the soil is the main thing; the plant stays small above it */
+const PLANT=.7;
+const DAND={base:4,perLvl:.5,blow:2,tuftW:.28,tuftWPer:.11,tuftN:9,tuftNPer:5,stray:[1,3]};
+const dcv=document.createElement('canvas'),dctx=dcv.getContext('2d');
+/* the current mosaic cell size of the dandelion; the white hesitation marks use exactly this grid */
+let FIGPX=0;
+function drawFigure(g,h,t){
+ if(g<=0)return;
+ const seeds=S.seeds||[],n=Math.max(1,seeds.length),mean=seeds.reduce((a,x)=>a+(x.lvl||0),0)/n,
+  attached=seeds.length?seeds.filter(x=>x.att).length/seeds.length:1,
+  px=Math.round(Math.max(2,DAND.base+DAND.perLvl*mean+(S.phase==='grow'?0:(1-attached)*DAND.blow)));FIGPX=px;
+ const cw=Math.ceil(W/px),ch=Math.ceil(H/px);if(dcv.width!==cw||dcv.height!==ch){dcv.width=cw;dcv.height=ch}
+ const c=dctx;c.setTransform(1/px,0,0,1/px,0,0);c.clearRect(0,0,W,H);c.lineCap='round';c.lineJoin='round';
+ if(!S.fig||S.fig.x!==S.stem.x||S.fig.n!==seeds.length){const r=mulberry(Math.round(S.stem.x*7+S.stem.len+seeds.length*131));
+  /* the puffball is not a full ball: it is a few tufts. each hesitated word grows its own tuft around its ray,
+     wider and denser the more it was hesitated over, and that tuft leaves with the word when it is blown off.
+     a few small stray tufts (seeded by the letter) fill in, so no two dandelions come out the same */
+  const hairs=[];
+  seeds.forEach((sd,i)=>{const lv=sd.lvl||0,w=DAND.tuftW+DAND.tuftWPer*lv,cnt=Math.round(DAND.tuftN+DAND.tuftNPer*lv),L=(54+r()*24)*PLANT;
+   for(let j=0;j<cnt;j++)hairs.push({a:sd.ang+(r()-.5)*2*w*Math.sqrt(r()),l:L*(.78+r()*.32),k:r(),sd:i})});
+  const ex=DAND.stray[0]+Math.floor(r()*(DAND.stray[1]-DAND.stray[0]+1))+(seeds.length?0:2);
+  for(let e=0;e<ex;e++){const a=r()*Math.PI*2,w=.18+r()*.4,cnt=5+Math.floor(r()*12),L=(40+r()*30)*PLANT;
+   for(let j=0;j<cnt;j++)hairs.push({a:a+(r()-.5)*2*w,l:L*(.8+r()*.3),k:r(),sd:-1})}
+  S.fig={x:S.stem.x,n:seeds.length,hairs,
+  leaves:[{s:-1,a:-.55-r()*.25,l:1},{s:1,a:-.5-r()*.3,l:.85},{s:-1,a:-.95-r()*.2,l:.6}]}}
+ const F=S.fig,bend=S.stem.bend,base=skyH,top=h.y+4;
+ /* leaves: long, deeply toothed, lying low around the foot of the stem */
+ F.leaves.forEach(L=>{const len=90*PLANT*L.l*Math.min(1,g*1.4),ang=L.a,dir=L.s;if(len<4)return;
+  const ux=Math.cos(ang)*dir,uy=Math.sin(ang),nx=-uy,ny=ux*dir*dir;const P=[],Q=[];
+  for(let i=0;i<=10;i++){const u=i/10,w=Math.sin(Math.PI*Math.min(1,u*1.15))*(i%2?7:15)*PLANT*(1-u*.35),x=S.stem.x+ux*len*u,y=base+uy*len*u;
+   P.push([x+nx*w,y+ny*w]);Q.push([x-nx*w*.55,y-ny*w*.55])}
+  c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));Q.reverse().forEach(p=>c.lineTo(p[0],p[1]));c.closePath();
+  c.fillStyle='#8fb174';c.fill();c.strokeStyle='#5d8245';c.lineWidth=1.4;c.stroke();
+  c.beginPath();c.moveTo(S.stem.x,base);c.lineTo(S.stem.x+ux*len*.92,base+uy*len*.92);c.strokeStyle='#c9dcb4';c.lineWidth=1.2;c.stroke()});
+ /* stem: pale, slightly translucent green tube, darker edge */
+ const lean=h.x-S.stem.x,sp=[];for(let i=0;i<=40*g;i++){const u=i/40;sp.push([S.stem.x+bend*Math.sin(u*Math.PI)*.9+lean*u*u,base-(base-top)*u])}
+ const tube=(w,col)=>{c.beginPath();sp.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.strokeStyle=col;c.lineWidth=w;c.stroke()};
+ tube(5,'#6f9258');tube(3,'#a9c792');tube(1,'#d6e6c6');
+ if(g<1)return blit(px);
+ const u=S.phase==='grow'?Math.max(0,Math.min(1,(S.t-.4)/.6)):1,e=u*u*(3-2*u);
+ /* bracts folding down under the head */
+ c.strokeStyle='#6f9258';c.lineWidth=2.4;for(let i=0;i<7;i++){const a=Math.PI/2+(i-3)*.32;c.beginPath();c.moveTo(h.x,h.y+2);
+  c.quadraticCurveTo(h.x+Math.cos(a-.9*Math.sign(i-3||1))*9,h.y+8,h.x+Math.cos(a)*14,h.y+Math.sin(a)*16);c.stroke()}
+ /* the puffball: fine stalks from the head, a little brown seed near the centre, an umbrella of hairs at the tip */
+ const keep=S.phase==='grow'?1:attached,seedHair=(a,l,strong)=>{const x=h.x+Math.cos(a)*l,y=h.y+Math.sin(a)*l;
+  c.strokeStyle=strong?'rgba(70,70,66,.85)':'rgba(120,120,114,.55)';c.lineWidth=strong?1.3:.8;c.beginPath();c.moveTo(h.x+Math.cos(a)*9,h.y+Math.sin(a)*9);c.lineTo(x,y);c.stroke();
+  c.fillStyle='#8a7350';c.beginPath();c.ellipse(h.x+Math.cos(a)*11,h.y+Math.sin(a)*11,2.6,1.2,a,0,7);c.fill();
+  c.strokeStyle=strong?'rgba(70,70,66,.7)':'rgba(140,140,134,.55)';c.lineWidth=.7;for(let k=-4;k<=4;k++){const d=a+k*.22;c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(d)*10,y+Math.sin(d)*10);c.stroke()}};
+ const bz=RM?0:breeze(t),flut=k=>RM?0:BREEZE.flutter*Math.sin(t*2.1+k*9)*(.6+.4*Math.abs(bz))+bz*.06;
+ F.hairs.forEach(H=>{let a=H.a+flut(H.k);
+  if(H.sd>=0){const sd=seeds[H.sd];if(!sd||!sd.att)return;if(S.phase!=='grow')a+=tipPos(sd,t).a-sd.ang}
+  else if(H.k>keep)return;
+  seedHair(a,H.l*e,false)});
+ seeds.forEach((sd,i)=>{if(!sd.att)return;let a=sd.ang;if(S.phase!=='grow'){const p=tipPos(sd,t);a=p.a}seedHair(a+flut(i*.37+.1),sd.r*e,true)});
+ c.fillStyle='#b39a6a';c.beginPath();c.arc(h.x,h.y,6,0,7);c.fill();
+ blit(px);
+ function blit(px){ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(dcv,0,0,cw,ch,0,0,cw*px,ch*px);ctx.restore()}
+}
+/* hesitation marks on the crown: solid white squares, like bright seeds caught in the low-resolution puff.
+   in figure mode each mark is exactly one mosaic cell of the dandelion (size follows DAND); MARK.size is only used for the line diagram.
+   MARK.size = side (px) · MARK.cols = colours, one per word in turn (now all white) */
+const MARK={size:8,cols:['#ffffff']};
+function deeper(hex,k){const n=parseInt(hex.slice(1),16),f=v=>Math.round(v*(1-k));return`rgb(${f(n>>16&255)},${f(n>>8&255)},${f(n&255)})`}
+function drawCrownWord(bx,by,tx,ty,s){
+ const dx=tx-bx,dy=ty-by,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,ang=Math.atan2(dy,dx),loose=Math.min(1,s.acc/s.res||0);
+ ctx.save();ctx.lineCap='round';
+ /* dashed ray, starting just off the centre dot */
+ if(!FIG){ctx.strokeStyle=ink(.85);ctx.lineWidth=1.2;ctx.setLineDash(s.dash);ctx.beginPath();ctx.moveTo(bx+ux*5,by+uy*5);ctx.lineTo(tx,ty);ctx.stroke();ctx.setLineDash([])}
+ /* hesitation: hollow circles in the word's colour beside the ray */
+ ctx.strokeStyle=s.color;ctx.lineWidth=1.5;
+ ctx.fillStyle=MARK.cols[((s.no||1)-1)%MARK.cols.length];s.marks.forEach(m=>{const x=bx+dx*m.t-uy*m.off,y=by+dy*m.t+ux*m.off;
+  /* in figure mode a mark is one cell of the dandelion's mosaic, snapped onto its grid: a cell that stayed bright */
+  if(FIG&&FIGPX){const p=FIGPX,cx=Math.floor(x/p)*p,cy=Math.floor(y/p)*p;
+   /* a gust travels left to right; when it reaches a mark the mark flashes and throws short arms of light */
+   const T=performance.now()/1000,ph=(m.ph??=Math.random()*6.28),wave=Math.sin(T*1.6-x*.018+ph*.35)*.5+.5,gl=RM?0:Math.max(0,(wave-BREEZE.glint)/(1-BREEZE.glint))*(.5+.5*Math.max(0,breeze(T)));
+   /* only the mark itself flashes: as many flashes as there are marks, no extra cells */
+   ctx.globalAlpha=BREEZE.dim+(1-BREEZE.dim)*gl;ctx.fillRect(cx,cy,p,p);
+   ctx.globalAlpha=1}else ctx.fillRect(Math.round(x-MARK.size/2),Math.round(y-MARK.size/2),MARK.size,MARK.size)});
+ /* the curl of fluff at the tip */
+ const T=s.tuft,gap=T.rr+3;ctx.strokeStyle=ink(.85*(1-loose*.6));ctx.lineWidth=1.6;
+ if(!FIG)tuftAt(tx+ux*gap,ty+uy*gap,ang,loose>.5?Math.max(1,T.n-1):T.n,T.rr);
+ /* label sits past the curl, along the ray */
+ const c=ux,off=gap+T.rr+9,tq=performance.now()/1000,jt=(s.tr||0)*CHARGE.jitter,lx=tx+ux*off+Math.sin(tq*43+s.ph)*jt,ly=ty+uy*off+Math.sin(tq*37+s.ph*3)*jt;
+ ctx.textBaseline='middle';ctx.textAlign='left';
+ ctx.font='10px "Courier Prime","Courier New",monospace';const num=String(s.no),wn=ctx.measureText(num).width;
+ const wf=pixFont(s);ctx.font=wf;const ww=ctx.measureText(s.word).width,tw=wn+4+ww;
+ const sx=c>.3?lx:c<-.3?lx-tw:lx-tw/2;
+ ctx.fillStyle=ink(.45);ctx.font='10px "Courier Prime","Courier New",monospace';ctx.fillText(num,sx,ly);
+ pixText(s.word,sx+wn+4,ly,wf,ink(.9),1+(s.lvl||0)*PIX.perLvl+loose*PIX.blow);
+ s.lab={x:sx+wn+4,w:ww,y:ly};
+ ctx.restore();
+}
+/* a blown-away seed: its shape says how much the word was hesitated over, its word floats above it */
+function drawFlying(s,t){
+ flyShape(s.x,s.y,s,t*.6+s.ph);
+ ctx.save();ctx.fillStyle=ink(.9);ctx.font='13px "Courier Prime","Courier New",monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.word,s.x,s.y-16);ctx.restore();
+}
+function tipPos(s,t){const h=head(),tr=s.tr||0,sw=Math.sin(t*18+s.ph)*.05*wind+(Math.sin(t*31+s.ph)*.6+Math.sin(t*53+s.ph*2)*.4)*CHARGE.shake*tr*tr;const a=s.ang+sw;return{x:h.x+Math.cos(a)*s.r,y:h.y+Math.sin(a)*s.r,a}}
+
+/* ---------- blowing ---------- */
+let wind=0;
+const CHARGE={start:.45,gust:1.4,mic:.15,shake:.07,jitter:2.2};
+addEventListener('keydown',e=>{if(e.code==='Space'&&(S.phase==='blow'||S.phase==='done')&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)){e.preventDefault();held=true}});
+addEventListener('keyup',e=>{if(e.code==='Space')held=false});
+const bb=$('#blow');
+bb.addEventListener('pointerdown',e=>{ptrHeld=true;bb.setPointerCapture(e.pointerId)});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>bb.addEventListener(ev,()=>ptrHeld=false));
+$('#again').addEventListener('click',()=>{reset();renderLeaf()});
+
+/* microphone breath (from lessons/dandelion.html): calibrate to the room, then RMS above threshold = blowing */
+let micOn=false,analyser=null,abuf=null,thr=.05;
+const mb=$('#mic'),meter=$('#meter');
+function rms(){analyser.getFloatTimeDomainData(abuf);let s=0;for(let i=0;i<abuf.length;i++)s+=abuf[i]*abuf[i];return Math.sqrt(s/abuf.length)}
+mb.addEventListener('click',async()=>{
+ if(micOn)return;
+ try{
+  mb.disabled=true;
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  const ac=new (window.AudioContext||window.webkitAudioContext)();
+  const src=ac.createMediaStreamSource(stream);analyser=ac.createAnalyser();analyser.fftSize=1024;src.connect(analyser);
+  abuf=new Float32Array(analyser.fftSize);
+  mb.textContent='don’t blow yet, listening to the room…';
+  let s=0,k=0;const t0=performance.now();
+  await new Promise(res=>{(function cal(){if(performance.now()-t0>900)return res();s+=rms();k++;requestAnimationFrame(cal)})()});
+  thr=Math.max(.035,s/Math.max(1,k)*3.2);micOn=true;
+  meter.querySelector('b').style.left=Math.min(90,thr/.4*100)+'%';
+  mb.textContent='mic on';
+ }catch(e){mb.disabled=false;mb.textContent='mic unavailable';setHint('blow','Couldn’t open the mic (open the page on localhost and allow access). You can hold space instead.')}
+});
+function micLevel(){
+ if(!micOn)return 0;
+ const r=rms();meter.querySelector('i').style.width=Math.min(100,r/.4*100)+'%';
+ return Math.max(0,Math.min(1,(r-thr)/(thr*3)));
+}
+/* the blow button's word: what to do next. set only when it changes */
+function blowLabel(h){if(bb._l!==h){bb._l=h;bb.innerHTML=h}}
+function nudgeBlow(){S.nudgeT=performance.now()+1800;bb.classList.remove('nudge');void bb.offsetWidth;bb.classList.add('nudge');setHint('blow','<b>Keep holding</b> until the words tremble, then let go.')}
+function showBlowUI(){$('#send').hidden=true;$('#send').disabled=false;bb.hidden=false;mb.hidden=false;meter.hidden=false;$('#cancel').hidden=false}
+
+/* a word comes loose: the more it was hesitated over, the denser and heavier its trail (no loops) */
+function release(s,t){
+ const p=tipPos(s,t);s.att=false;s.x=p.x;s.y=p.y;
+ const sp=70+Math.random()*30;s.vx=Math.cos(p.a)*sp*.6+60;s.vy=Math.sin(p.a)*sp*.6-30;
+ /* letting go is brave, so each word leaves its own kind of wind, picked at random (hesitation no longer changes it);
+    some seeds wind round in a widening spiral before they leave, and the spiral stays drawn on the sky */
+ const st=WINDS.styles;s.ws=st[(S.windN=(S.windN??Math.floor(Math.random()*st.length))+1+Math.floor(Math.random()*2))%st.length];
+ s.loop=Math.random()<WINDS.spiral?Math.PI*2*rnd(1.2,2.4):0;s.loop0=s.loop;s.om=(Math.random()<.5?-1:1)*rnd(3.2,4.4);s.rt=performance.now()/1000;s.wj=0;
+ s.gap=WINDS.gap[s.ws];s.dr=3;s.trav=0;s.tc=TRAIL[(s.no-1)%TRAIL.length];
+}
+const trailCol=c=>c==='ink'?ink(.9):c;
+/* wind trails: dots left behind by each seed, they stay a while and then fade */
+/* grass on the ground line: short runs of green scallops (a row of little half-discs, thin ink outline),
+   like the bumpy green edges in a pixel landscape poster, with bare ground between them. built once per window width */
+let GRASS=null,grassW=0;
+function buildGrass(){
+ GRASS=[];grassW=W;let x=rnd(10,60);
+ while(x<W){const r=rnd(3.5,5.5),n=Math.floor(rnd(4,16));GRASS.push({x,r,n});x+=n*2*r+rnd(30,140)}
+}
+function drawGrass(){
+ if(!GRASS||grassW!==W)buildGrass();
+ const y=skyH-3;ctx.save();ctx.lineWidth=1;ctx.strokeStyle=ink(.85);ctx.fillStyle='#21c93a';
+ GRASS.forEach(g=>{ctx.beginPath();ctx.moveTo(g.x,y);
+  for(let i=0;i<g.n;i++)ctx.arc(g.x+g.r*(2*i+1),y,g.r,Math.PI,2*Math.PI);
+  ctx.closePath();ctx.fill();
+  ctx.beginPath();for(let i=0;i<g.n;i++){const cx=g.x+g.r*(2*i+1);ctx.moveTo(cx-g.r,y);ctx.arc(cx,y,g.r,Math.PI,2*Math.PI)}ctx.stroke()});
+ ctx.restore();
+}
+/* the kinds of wind a word can leave (the poster-like crosshair one was left out). gap = px between marks along the way.
+   WINDS.spiral = chance that a seed winds round in a widening spiral before it goes */
+const WINDS={styles:['dots','line','outline','scatter','band','cloud','glitch','pair','ghost'],spiral:0,spiralFrom:50,spiralGrow:130,
+ gap:{dots:16,line:3,outline:10,scatter:7,band:3,cloud:10,glitch:6,pair:10,ghost:26}};
+function drawDots(now){
+ S.dots=S.dots.filter(d=>now-d.born<16);
+ /* each word's wind is drawn on the dandelion's own mosaic grid, in one of several styles (WINDS), fading as it ages */
+ const p=FIGPX||5,sn=v=>Math.floor(v/p)*p,box=(x,y,col,al)=>{ctx.globalAlpha=al;ctx.fillStyle=col;ctx.fillRect(sn(x),sn(y),p,p)},
+  ring=(x,y,col,al)=>{ctx.globalAlpha=al;ctx.strokeStyle=col;ctx.lineWidth=1;ctx.strokeRect(sn(x)+.5,sn(y)+.5,p-1,p-1)};
+ S.dots.forEach(d=>{const age=now-d.born,al=age<9?1:1-(age-9)/7,R=d.rr;
+  switch(d.ws){
+   case 'dots':box(d.x,d.y,'#fff',.85*al);break;
+   case 'line':box(d.x,d.y,'#fff',.8*al);break;
+   case 'outline':box(d.x,d.y,'#efe9c9',.95*al);ring(d.x,d.y,'#4a3d44',.9*al);break;
+   case 'scatter':if(R<.8)box(d.x+(R-.4)*p*5,d.y+(d.rq-.5)*p*5,'#fff',.9*al);break;
+   case 'band':{const wob=Math.round(Math.sin(d.j*.18));for(let k=-1;k<=1;k++)box(d.x,d.y+(k+wob)*p,k?'#cbb6d8':'#b9919c',.8*al)}break;
+   case 'cloud':for(let k=0;k<3;k++)box(d.x+(((R*7+k*.37)%1)-.5)*p*5,d.y+(((d.rq*5+k*.61)%1)-.5)*p*5,k?'#fff':'#ece4e4',.75*al);break;
+   case 'glitch':if(R<.55)box(d.x,d.y,'#2c2628',.9*al);else ring(d.x,d.y,'#2c2628',.9*al);if(R>.75)box(d.x+p,d.y,'#2c2628',.8*al);break;
+   case 'pair':box(d.x,d.y,d.j%2?(d.col||'#b9919c'):'#fff',.9*al);break;
+   case 'ghost':ctx.save();seedMosaic(d.x,d.y,d.a+Math.PI,.35*al);ctx.restore();break;
+  }});
+ ctx.globalAlpha=1;
+}
+/* a seed in flight: a little parachute (stalk + fan of fine hairs) with its word beside it */
+const scv=document.createElement('canvas'),sctx=scv.getContext('2d');
+function seedMosaic(x,y,a,alpha,tc=ctx,pp=0){const ux=Math.cos(a),uy=Math.sin(a),s={x,y};
+ const p=pp||FIGPX||5,R=30,ox=Math.floor((x-R)/p)*p,oy=Math.floor((y-R)/p)*p,n=Math.ceil(2*R/p)+1;
+ if(scv.width!==n||scv.height!==n){scv.width=n;scv.height=n}
+ const c=sctx;c.setTransform(1/p,0,0,1/p,-ox/p,-oy/p);c.clearRect(ox,oy,n*p,n*p);c.lineCap='round';
+ const bx=x+ux*22,by=y+uy*22;c.strokeStyle='rgba(150,146,140,.7)';c.lineWidth=1;c.beginPath();c.moveTo(s.x,s.y);c.lineTo(bx,by);c.stroke();
+ c.fillStyle='#8a7350';c.beginPath();c.ellipse(bx,by,2.6,1.3,a,0,7);c.fill();
+ c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=1.8;for(let k=-4;k<=4;k++){const d=a+Math.PI+k*.36;c.beginPath();c.moveTo(s.x,s.y);c.lineTo(s.x+Math.cos(d)*16,s.y+Math.sin(d)*16);c.stroke()}
+ tc.save();tc.globalAlpha=alpha;tc.imageSmoothingEnabled=false;tc.drawImage(scv,0,0,n,n,ox,oy,n*p,n*p);tc.restore();
+}
+function drawSeed(s){
+ if(s.gone)return;const a=Math.atan2(s.vy,s.vx)+Math.PI,ux=Math.cos(a),uy=Math.sin(a);
+ /* the same seed as on the crown (grey stalk, brown seed, umbrella of hairs), painted small and seen through the dandelion's mosaic grid */
+ seedMosaic(s.x,s.y,a,1);
+
+ /* in flight the word keeps losing resolution until it is only a few blocks, then fades out */
+ {const px=1+(s.lvl||0)*PIX.perLvl+PIX.blow+(performance.now()/1000-(s.rt||0))*PIX.fly,a=Math.max(0,Math.min(1,(PIX.max-px)/4));
+  if(a>0)pixText(s.word,s.x+10,s.y-12,pixFont(s),ink(.9*a),Math.min(px,PIX.max))}
+}
+function step(dt,t){
+ /* blowing is a breath in and a breath out, like drawing a bow: while you hold (space, the button, or breath on the mic)
+    the charge builds and the words start to tremble, the least hesitated first; once every word trembles it is ready to go.
+    letting go sends one gust that takes every trembling word; words that weren't trembling yet stay for the next breath.
+    CHARGE.start = how far into a word's own hold time it starts to tremble (0..1) · CHARGE.gust = how long the gust lasts (s) */
+ /* writing to someone: no breath until there is somewhere to send it */
+ const gate=S.phase==='blow'&&TO.kind==='someone'&&!addrOK();
+ if(addrEl.hidden!==!(S.phase==='blow'&&TO.kind==='someone'))addrEl.hidden=!addrEl.hidden;bb.classList.toggle('wait',gate);
+ if(gate&&(held||ptrHeld)){if(!S.addrNudged){S.addrNudged=1;addrEl.classList.remove('nudge');void addrEl.offsetWidth;addrEl.classList.add('nudge');$('#addrIn').focus()}held=false;ptrHeld=false}else if(!held&&!ptrHeld)S.addrNudged=0;
+ const holding=!gate&&(held||ptrHeld||micLevel()>CHARGE.mic);let target=Math.max((held||ptrHeld)?1:0,micLevel());
+ if(S.phase==='blow'){
+  if(holding){S.charge=(S.charge||0)+dt;S.seeds.forEach(x=>{if(x.att)x.tr=Math.max(0,Math.min(1,(S.charge-x.res*CHARGE.start)/(x.res*(1-CHARGE.start))))})}
+  else if(S.charge>0){const go=S.seeds.filter(x=>x.att&&S.charge>=x.res);S.gust=CHARGE.gust*Math.min(1,.45+go.length/Math.max(1,S.seeds.length));
+   go.forEach(x=>release(x,t));if(!go.length)nudgeBlow();S.charge=0;S.seeds.forEach(x=>x.tr=0)}
+  S.gust=Math.max(0,(S.gust||0)-dt);target=Math.min(1,S.gust/CHARGE.gust*1.6);
+  const att=S.seeds.filter(x=>x.att),c=att.length?Math.min(1,(S.charge||0)/Math.max(...att.map(x=>x.res))):0;
+  bb.style.setProperty('--ch',c.toFixed(3));bb.classList.toggle('ready',c>=1);
+  blowLabel(performance.now()<S.nudgeT?'hold<br>longer':!holding?'hold<br>to blow':c>=1?'let<br>go':'hold…');
+ }else bb.style.setProperty('--ch',0);
+ wind+=(target-wind)*Math.min(1,dt*6);
+ if(S.phase==='grow'){S.t+=dt/2.4;if(S.t>=1){S.t=1;S.phase='blow';showBlowUI();setHint('blow')}}
+ if(S.phase==='blow'||S.phase==='done'){
+  let left=[];
+  S.seeds.forEach(s=>{
+   if(s.att){
+    if(S.phase!=='blow')return;
+    left.push(s.word);return;
+   }
+   if(s.gone)return;
+   const sp=Math.hypot(s.vx,s.vy)||1;
+   if(s.loop>0){const d=s.om*dt;s.loop-=Math.abs(d);const c=Math.cos(d),si=Math.sin(d),vx=s.vx*c-s.vy*si,vy=s.vx*si+s.vy*c,k=(WINDS.spiralFrom+WINDS.spiralGrow*(1-s.loop/s.loop0))/sp;s.vx=vx*k;s.vy=vy*k}
+   else{s.vx+=(wind*140+35)*dt;s.vy+=(Math.sin(t*1.4+s.ph)*55-10)*dt;const d=Math.pow(.75,dt);s.vx*=d;s.vy*=d}
+   const mx=s.vx*dt,my=s.vy*dt;s.x+=mx;s.y+=my;s.trav+=Math.hypot(mx,my);
+   while(s.trav>=s.gap){s.trav-=s.gap;S.dots.push({x:s.x,y:s.y,ws:s.ws,j:s.wj++,a:Math.atan2(s.vy,s.vx),rr:Math.random(),rq:Math.random(),col:s.color,born:t})}
+   if(s.x>W+60||s.y<-60||s.x<-60||s.y>H+60)s.gone=true;
+  });
+  if(S.phase==='blow'){
+   if(!left.length){S.phase='done';{const b0=counts().sent,h0=head();plant('sent');fileLetter('sent',b0,h0)}bb.hidden=true;mb.hidden=true;meter.hidden=true;$('#cancel').hidden=true;$('#again').hidden=false;setHint('done')}
+   else if(left.length<S.seeds.length&&!S.charge)setHint('blow','Still on the flower: '+left.map(esc).join(', ')+'. Take a longer breath, or don’t send it yet.');
+  }
+ }
+}
+/* ---------- ASCII version: everything above and below ground is rasterised onto a grid of typed characters ---------- */
+const AF=13,AFONT=AF+'px "Courier Prime","Courier New",monospace';let ACW=0;
+/* ---------- blown-away seed shapes: the more a word was hesitated over, the more corners it has ----------
+   lvl 0 circle (no hesitation) · 1 triangle · 2 square · 3 pentagon · 4 four-point star · 5 six-point star · 6 eight-point star.
+   filled in the word's colour (ink when it came easily). BLOCK switches between flat polygons and coloured ASCII characters */
+let BLOCK='poly';
+const FLY_CH=['o','^','#','@','+','*','%'];
+/* each shape is drawn once onto a small canvas, speckled with riso grain (destination-out), cached, then stamped */
+const GRAIN=(()=>{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d'),im=g.createImageData(96,96);
+ for(let i=3;i<im.data.length;i+=4){const r=Math.random();im.data[i]=r<.14?210:r<.38?70:0}g.putImageData(im,0,0);return c})();
+const sprites=new Map();
+function polyPath(x,n,r,inner,a0){x.beginPath();const N=inner?n*2:n;for(let i=0;i<=N;i++){const t=a0+i/N*Math.PI*2,q=inner&&i%2?r*inner:r;i?x.lineTo(Math.cos(t)*q,Math.sin(t)*q):x.moveTo(Math.cos(t)*q,Math.sin(t)*q)}x.closePath()}
+function sprite(lvl,col){
+ const l=Math.max(0,Math.min(6,lvl)),key=[BLOCK,l,col,DPR].join('|');let s=sprites.get(key);if(s)return s;
+ const R=14,c=document.createElement('canvas');c.width=c.height=Math.ceil(2*R*DPR);const x=c.getContext('2d');
+ x.setTransform(DPR,0,0,DPR,R*DPR,R*DPR);x.fillStyle=col;
+ if(BLOCK==='ascii'){x.font='700 18px "Courier Prime","Courier New",monospace';x.textAlign='center';x.textBaseline='middle';x.fillText(FLY_CH[l],0,1)}
+ else if(l===0){x.beginPath();x.arc(0,0,6,0,7);x.fill()}
+ else{const P=[[3,0,-Math.PI/2],[4,0,Math.PI/4],[5,0,-Math.PI/2],[4,.4,-Math.PI/2],[6,.5,-Math.PI/2],[8,.5,-Math.PI/2]][l-1];
+  polyPath(x,P[0],l<=3?7.5:9,P[1],P[2]);x.fill()}
+ x.setTransform(DPR,0,0,DPR,0,0);x.globalCompositeOperation='destination-out';x.fillStyle=x.createPattern(GRAIN,'repeat');x.fillRect(0,0,2*R,2*R);
+ s={c,R};sprites.set(key,s);return s;
+}
+/* polygons turn slowly as they drift; characters stay upright */
+function flyShape(px,py,s,rot){
+ const sp=sprite(s.lvl,s.idx?s.color:ink(.85));ctx.save();ctx.translate(px,py);if(BLOCK==='poly')ctx.rotate(rot||0);ctx.globalAlpha=.95;
+ ctx.drawImage(sp.c,-sp.R,-sp.R,2*sp.R,2*sp.R);ctx.restore();
+}
+/* the typed / | \\ roots under the stem; off for the colour-field look */
+const SHOW_ROOTS=false;
+function drawAscii(t){
+ ctx.clearRect(0,0,W,H);drawDots(t);if(S.phase==='write')return;
+ ctx.font=AFONT;if(!ACW)ACW=ctx.measureText('M').width;const CW=ACW,CH=AF+1;
+ const G=new Map(),labels=[];
+ const put=(x,y,c,p,col,soil)=>{if(soil?y<skyH+6:y>skyH-4)return;const k=Math.round(x/CW)+','+Math.round(y/CH),o=G.get(k);if(!o||o.p<=p)G.set(k,{c,p,col})};
+ const seg=(x1,y1,x2,y2,p,soil)=>{const dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy);if(d<.1)return;
+  const c=Math.abs(dx)>2.2*Math.abs(dy)?'-':Math.abs(dy)>2.2*Math.abs(dx)?'|':(dx*dy>0?'\\':'/');const n=Math.ceil(d/(CW*.45));
+  for(let i=0;i<=n;i++)put(x1+dx*i/n,y1+dy*i/n,c,p,null,soil)};
+ const poly=(P,f,p,soil)=>{let L=0;for(let i=1;i<P.length;i++)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);let left=L*f;
+  for(let i=1;i<P.length&&left>0;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]),u=Math.min(1,left/d);seg(P[i-1][0],P[i-1][1],P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u,p,soil);left-=d}};
+ const gt=S.phase==='grow'?S.t:1;
+ /* stem and roots: one clean character per row, only / | \ */
+ const cut=(P,f)=>{let L=0;for(let i=1;i<P.length;i++)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);let left=L*f;const o=[P[0]];
+  for(let i=1;i<P.length&&left>0;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]),u=Math.min(1,left/d);o.push([P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u]);left-=d}return o};
+ const rows=(P,p,soil)=>{const done=new Set();for(let i=1;i<P.length;i++){const[x1,y1]=P[i-1],[x2,y2]=P[i],dy=y2-y1;if(Math.abs(dy)<.5)continue;
+  const sl=(x2-x1)/dy,c=Math.abs(sl)<.35?'|':sl>0?'\\':'/';const r1=Math.round(y1/CH),r2=Math.round(y2/CH),st=r2>r1?1:-1;
+  for(let r=r1;r!==r2+st;r+=st){if(done.has(r))continue;const y=r*CH,u=Math.max(0,Math.min(1,(y-y1)/dy));put(x1+(x2-x1)*u,y,c,p,null,soil);done.add(r)}}};
+ if(S.roots){const sr=strata.getBoundingClientRect(),rf=Math.min(1,gt/.55);
+  const cutLen=(P,M)=>{const o=[P[0]];for(let i=1;i<P.length&&M>0;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]),u=Math.min(1,M/d);o.push([P[i-1][0]+(P[i][0]-P[i-1][0])*u,P[i-1][1]+(P[i][1]-P[i-1][1])*u]);M-=d}return o};
+  if(SHOW_ROOTS)S.roots.forEach((r,k)=>{const sd=S.seeds[k];if(!sd||!(sd.groups||[]).length)return;rows(cutLen(r.pts.map(q=>[sr.left+q[0],sr.top+q[1]]),(28+40*sd.lvl/6)*rf),2,true)})}
+ const g=Math.max(0,Math.min(1,(gt-.15)/.4)),h=head();
+ /* stem: one smooth thin line that stops short of the crown, leaving a gap */
+ if(FIG)drawFigure(g,h,t);
+ else{
+ if(g>0){const R=72,top=Math.min(skyH-20,h.y+R+36),bend=S.stem.bend;
+  ctx.save();ctx.strokeStyle=ink(.85);ctx.lineWidth=1.3;ctx.lineCap='round';ctx.beginPath();
+  for(let i=0;i<=40*g;i++){const u=i/40,y=skyH-(skyH-top)*u,x=S.stem.x+bend*Math.sin(u*Math.PI)*.9-bend*u*.4;i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+  ctx.stroke();ctx.restore()}
+ if(g>=1){ctx.save();ctx.fillStyle=ink(.9);ctx.beginPath();ctx.arc(h.x,h.y,3,0,7);ctx.fill();ctx.restore();
+  const left=S.seeds.filter(s=>s.att).length/Math.max(1,S.seeds.length);drawLoose(h,S.phase==='grow'?Math.max(0,(S.t-.4)/.6):left)}
+ }
+ ctx.font=AFONT;
+ /* crown (diagram style) and blown-away seeds are drawn as vectors on top of the typed stem */
+ const crowns=[],flying=[];
+ S.seeds.forEach(s=>{
+  if(S.phase==='grow'){const u=Math.max(0,Math.min(1,(S.t-.4)/.6)),e=u*u*(3-2*u);if(u<=0)return;
+   const tx=h.x+Math.cos(s.ang)*s.r,ty=h.y+Math.sin(s.ang)*s.r;
+   if(u<1)labels.push([s.word,s.sx+(tx-s.sx)*e,s.sy+(ty-s.sy)*e,Math.min(1,u*3)]);else crowns.push([h.x,h.y,tx,ty,s])}
+  else if(s.att){const p=tipPos(s,t);crowns.push([h.x,h.y,p.x,p.y,s])}
+  else flying.push(s);
+ });
+ crowns.forEach(c=>drawCrownWord(...c));
+ ctx.font=AFONT;ctx.textAlign='center';ctx.textBaseline='middle';
+ G.forEach((o,k)=>{const[c,r]=k.split(',');ctx.fillStyle=o.col||ink(o.p>=4?.92:.7);ctx.fillText(o.c,c*CW,r*CH)});
+ labels.forEach(([w,x,y,a])=>{ctx.globalAlpha=a==null?1:a;ctx.fillStyle=ink(.9);ctx.fillText(w,x,y)});ctx.globalAlpha=1;
+ flying.forEach(s=>drawSeed(s));
+}
+/* not sending yet: back to writing, nothing lost */
+/* not blowing it: back to writing the same letter, nothing lost; it is also planted (or updated) in the garden's kept bed,
+   so later saves of this letter replace the same plate */
+$('#cancel').addEventListener('click',()=>{
+ if(S.phase!=='grow'&&S.phase!=='blow')return;
+ S.sentWithdraw.forEach(c=>c.kind=null);S.sentWithdraw=[];
+ {const b0=counts().kept,lr=line.getBoundingClientRect();S.openId=plant('kept').id;fileLetter('kept',b0,{x:lr.left+Math.min(lr.width,320)/2,y:lr.top+16})}
+ S.phase='write';S.seeds=[];S.roots=null;S.hot=null;
+ ['#blow','#mic','#meter','#cancel'].forEach(q=>$(q).hidden=true);$('#send').hidden=false;$('#send').disabled=false;tip.style.display='none';
+ setHint('kept');render();ta.focus();
+});
+/* ---------- garden: every letter is kept in localStorage, either kept (not sent) or sent ---------- */
+const GKEY='hesitate.garden';
+const gLoad=()=>{try{return JSON.parse(localStorage.getItem(GKEY))||[]}catch(e){return[]}};
+const gSave=a=>{try{localStorage.setItem(GKEY,JSON.stringify(a))}catch(e){}};
+/* the whole writing state, so a kept letter can be opened and written on again */
+function serial(){const Li=new Map(S.layers.map((L,i)=>[L,i]));
+ return{burst:S.burst,layers:S.layers.map(L=>({type:L.type,color:L.color,seed:L.seed,sec:L.sec})),
+  slots:S.slots.map(sl=>({ch:sl.ch,pause:sl.pause,pauseN:sl.pauseN,cols:sl.cols.map(c=>({ch:c.ch,kind:c.kind,color:c.color,L:Li.get(c.L)}))}))}}
+function loadState(e){
+ const st=e.state,layers=st.layers.map(L=>L.type==='del'?{...L,chars:[]}:{...L});
+ S.slots=st.slots.map(o=>{const sl={ch:o.ch,pause:o.pause,pauseN:o.pauseN,cols:[]};
+  o.cols.forEach(c=>{const k={type:'del',ch:c.ch,slot:sl,color:c.color,kind:c.kind,L:layers[c.L]};sl.cols.push(k);layers[c.L].chars.push(k)});return sl});
+ S.layers=layers;S.burst=st.burst;S.vis=S.slots.filter(x=>x.ch!=null);S.text=e.text;ta.value=e.text;S.openId=e.id;
+}
+function restore(e){loadState(e);setHint('write','(a letter from your letters)');render();ta.focus()}
+/* what the garden draws: the strata as they are now, where the hesitation sits (cx), and each grown word */
+function specimen(){
+ const svg=strata.querySelector('svg'),xs=[];
+ S.slots.forEach(sl=>{if(sl.cols.length&&sl._x!=null)xs.push(sl._x+sl._w/2)});
+ if(!xs.length)S.seeds.forEach(s=>{const sl=S.vis[s.i];if(sl&&sl._x!=null)xs.push(sl._x)});
+ return{svg:svg?svg.innerHTML:'',h:svg?+svg.getAttribute('height'):30,cx:xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:110,
+  x0:xs.length?Math.min(...xs):0,x1:xs.length?Math.max(...xs):180,
+  words:S.seeds.map(s=>({a:s.ang,rl:s.r/(72*PLANT),w:s.word,idx:s.idx,color:s.color,blown:!s.att,y:s.nodes.length?s.nodes.reduce((a,c)=>a+c.cy,0)/s.nodes.length:null}))};
+}
+function plant(status){
+ const all=gLoad();let e=S.openId!=null&&all.find(x=>x.id===S.openId);
+ if(!e){e={id:Date.now()};all.push(e)}
+ Object.assign(e,{status,date:Date.now(),text:S.text,hes:hesNow()},specimen());if(TO.kind&&!e.to)e.to=TO.kind;if(status==='sent'&&e.to==='someone'&&addrOK())e.addr=$('#addrIn').value.trim();
+ /* sent letters keep their state too, so the leaf can show them again exactly (read only) */
+ e.state=serial();delete e.example;
+ gSave(all);renderLeaf();return e;
+}
+/* ---------- the leaf (left drawer): every letter as a card on a dandelion leaf; this is the garden now ----------
+   status: draft = still being written (grey-yellow flower), kept = grown, then "not yet" (puffball), sent = blown away (seeds scattered) */
+const EXAMPLES=[{"id":1765000000001,"status":"kept","date":1796530320000,"text":"Dear Mom,\nI'm sorry I didn't call on your birthday. I was busy, but that's not the real reason. I miss you.","svg":"<defs><pattern id=\"pz\" width=\"4\" height=\"4\" patternUnits=\"userSpaceOnUse\"><rect width=\"4\" height=\"4\" fill=\"#b5b2ab\"><\/rect><rect width=\"2\" height=\"4\" fill=\"#9a978f\"><\/rect><\/pattern><filter id=\"riso\" x=\"0\" y=\"0\" width=\"100%\" height=\"100%\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".9\" numOctaves=\"2\" seed=\"7\" result=\"n\"><\/feTurbulence><feColorMatrix in=\"n\" type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -6 4.3\" result=\"m\"><\/feColorMatrix><feComposite in=\"SourceGraphic\" in2=\"m\" operator=\"in\"><\/feComposite><\/filter><\/defs><g filter=\"url(#riso)\"><path d=\"M0 0.0 H812 L812 0.0 H0Z\" fill=\"url(#pz)\"><\/path><path d=\"M0 0.0 H812 L812 3.0 H352 V6.0 H328 V3.0 H112 V9.0 H104 V18.0 H96 V33.0 H88 V42.0 H80 V51.0 H72 V60.0 H64 V66.0 H56 V60.0 H48 V57.0 H40 V60.0 H24 V48.0 H16 V33.0 H8 V24.0 H0Z\" fill=\"#ef9f74\" fill-opacity=\".7\"><\/path><path d=\"M0 24.0 H8 V33.0 H16 V48.0 H24 V60.0 H40 V57.0 H48 V60.0 H56 V66.0 H64 V60.0 H72 V51.0 H80 V42.0 H88 V33.0 H96 V18.0 H104 V9.0 H112 V3.0 H328 V6.0 H352 V3.0 H812 L812 6.0 H600 V3.0 H400 V6.0 H192 V3.0 H112 V9.0 H104 V18.0 H96 V33.0 H88 V45.0 H80 V51.0 H72 V63.0 H64 V66.0 H56 V63.0 H48 V57.0 H40 V63.0 H24 V48.0 H16 V33.0 H8 V24.0 H0Z\" fill=\"url(#pz)\"><\/path><path d=\"M0 24.0 H8 V33.0 H16 V48.0 H24 V63.0 H40 V57.0 H48 V63.0 H56 V66.0 H64 V63.0 H72 V51.0 H80 V45.0 H88 V33.0 H96 V18.0 H104 V9.0 H112 V3.0 H192 V6.0 H400 V3.0 H600 V6.0 H812 L812 9.0 H592 V6.0 H400 V9.0 H192 V6.0 H112 V12.0 H104 V21.0 H96 V36.0 H88 V48.0 H80 V54.0 H72 V69.0 H64 V84.0 H56 V96.0 H48 V105.0 H40 V120.0 H24 V96.0 H16 V66.0 H8 V48.0 H0Z\" fill=\"#86c69b\" fill-opacity=\".7\"><\/path><path d=\"M0 48.0 H8 V66.0 H16 V96.0 H24 V120.0 H40 V105.0 H48 V96.0 H56 V84.0 H64 V69.0 H72 V54.0 H80 V48.0 H88 V36.0 H96 V21.0 H104 V12.0 H112 V6.0 H192 V9.0 H400 V6.0 H592 V9.0 H812 L812 9.0 H504 V6.0 H408 V9.0 H160 V6.0 H120 V9.0 H112 V12.0 H104 V24.0 H96 V36.0 H88 V48.0 H80 V57.0 H72 V72.0 H64 V87.0 H56 V96.0 H48 V108.0 H40 V120.0 H24 V96.0 H16 V66.0 H8 V48.0 H0Z\" fill=\"url(#pz)\"><\/path><path d=\"M0 48.0 H8 V66.0 H16 V96.0 H24 V120.0 H40 V108.0 H48 V96.0 H56 V87.0 H64 V72.0 H72 V57.0 H80 V48.0 H88 V36.0 H96 V24.0 H104 V12.0 H112 V9.0 H120 V6.0 H160 V9.0 H408 V6.0 H504 V9.0 H812 L812 12.0 H672 V15.0 H664 V27.0 H656 V48.0 H648 V66.0 H632 V57.0 H624 V54.0 H608 V45.0 H600 V27.0 H592 V15.0 H584 V12.0 H504 V9.0 H424 V12.0 H160 V9.0 H120 V12.0 H112 V15.0 H104 V27.0 H96 V39.0 H88 V51.0 H80 V60.0 H72 V75.0 H64 V90.0 H56 V99.0 H48 V111.0 H40 V123.0 H24 V99.0 H16 V69.0 H8 V51.0 H0Z\" fill=\"#efd35a\" fill-opacity=\".7\"><\/path><path d=\"M0 51.0 H8 V69.0 H16 V99.0 H24 V123.0 H40 V111.0 H48 V99.0 H56 V90.0 H64 V75.0 H72 V60.0 H80 V51.0 H88 V39.0 H96 V27.0 H104 V15.0 H112 V12.0 H120 V9.0 H160 V12.0 H424 V9.0 H504 V12.0 H584 V15.0 H592 V27.0 H600 V45.0 H608 V54.0 H624 V57.0 H632 V66.0 H648 V48.0 H656 V27.0 H664 V15.0 H672 V12.0 H812 L812 12.0 H672 V15.0 H664 V27.0 H656 V51.0 H648 V66.0 H632 V60.0 H624 V57.0 H616 V54.0 H608 V45.0 H600 V27.0 H592 V15.0 H584 V12.0 H496 V9.0 H456 V12.0 H160 V9.0 H144 V12.0 H112 V15.0 H104 V27.0 H96 V42.0 H88 V51.0 H80 V60.0 H72 V75.0 H64 V90.0 H56 V102.0 H48 V111.0 H40 V123.0 H32 V126.0 H24 V102.0 H16 V72.0 H8 V54.0 H0Z\" fill=\"url(#pz)\"><\/path><path d=\"M0 54.0 H8 V72.0 H16 V102.0 H24 V126.0 H32 V123.0 H40 V111.0 H48 V102.0 H56 V90.0 H64 V75.0 H72 V60.0 H80 V51.0 H88 V42.0 H96 V27.0 H104 V15.0 H112 V12.0 H144 V9.0 H160 V12.0 H456 V9.0 H496 V12.0 H584 V15.0 H592 V27.0 H600 V45.0 H608 V54.0 H616 V57.0 H624 V60.0 H632 V66.0 H648 V51.0 H656 V27.0 H664 V15.0 H672 V12.0 H812 L812 12.0 H728 V15.0 H672 V18.0 H664 V30.0 H656 V51.0 H648 V69.0 H640 V66.0 H632 V60.0 H624 V57.0 H616 V54.0 H608 V45.0 H600 V30.0 H592 V15.0 H584 V12.0 H408 V15.0 H344 V12.0 H280 V15.0 H248 V12.0 H112 V18.0 H104 V27.0 H96 V42.0 H88 V51.0 H80 V60.0 H72 V75.0 H64 V93.0 H56 V102.0 H48 V111.0 H40 V126.0 H24 V102.0 H16 V72.0 H8 V54.0 H0Z\" fill=\"url(#pz)\"><\/path><path d=\"M0 54.0 H8 V72.0 H16 V102.0 H24 V126.0 H40 V111.0 H48 V102.0 H56 V93.0 H64 V75.0 H72 V60.0 H80 V51.0 H88 V42.0 H96 V27.0 H104 V18.0 H112 V12.0 H248 V15.0 H280 V12.0 H344 V15.0 H408 V12.0 H584 V15.0 H592 V30.0 H600 V45.0 H608 V54.0 H616 V57.0 H624 V60.0 H632 V66.0 H640 V69.0 H648 V51.0 H656 V30.0 H664 V18.0 H672 V15.0 H728 V12.0 H812 L812 15.0 H728 V18.0 H672 V21.0 H664 V33.0 H656 V54.0 H648 V72.0 H640 V69.0 H632 V63.0 H624 V60.0 H616 V57.0 H608 V48.0 H600 V33.0 H592 V18.0 H584 V15.0 H512 V18.0 H504 V24.0 H496 V42.0 H488 V60.0 H480 V63.0 H472 V57.0 H464 V51.0 H456 V57.0 H448 V66.0 H440 V69.0 H432 V60.0 H424 V54.0 H416 V51.0 H400 V48.0 H392 V42.0 H384 V36.0 H376 V27.0 H368 V21.0 H360 V18.0 H344 V15.0 H280 V18.0 H232 V15.0 H112 V21.0 H104 V30.0 H96 V45.0 H88 V54.0 H80 V63.0 H72 V78.0 H64 V96.0 H56 V105.0 H48 V114.0 H40 V129.0 H24 V105.0 H16 V75.0 H8 V57.0 H0Z\" fill=\"#7fb0da\" fill-opacity=\".7\"><\/path><path d=\"M0 57.0 H8 V75.0 H16 V105.0 H24 V129.0 H40 V114.0 H48 V105.0 H56 V96.0 H64 V78.0 H72 V63.0 H80 V54.0 H88 V45.0 H96 V30.0 H104 V21.0 H112 V15.0 H232 V18.0 H280 V15.0 H344 V18.0 H360 V21.0 H368 V27.0 H376 V36.0 H384 V42.0 H392 V48.0 H400 V51.0 H416 V54.0 H424 V60.0 H432 V69.0 H440 V66.0 H448 V57.0 H456 V51.0 H464 V57.0 H472 V63.0 H480 V60.0 H488 V42.0 H496 V24.0 H504 V18.0 H512 V15.0 H584 V18.0 H592 V33.0 H600 V48.0 H608 V57.0 H616 V60.0 H624 V63.0 H632 V69.0 H640 V72.0 H648 V54.0 H656 V33.0 H664 V21.0 H672 V18.0 H728 V15.0 H812 L812 18.0 H800 V15.0 H728 V18.0 H672 V21.0 H664 V33.0 H656 V54.0 H648 V72.0 H632 V63.0 H624 V60.0 H608 V51.0 H600 V33.0 H592 V21.0 H584 V15.0 H552 V18.0 H504 V24.0 H496 V42.0 H488 V60.0 H480 V66.0 H472 V57.0 H464 V51.0 H456 V57.0 H448 V66.0 H440 V69.0 H432 V60.0 H424 V54.0 H408 V51.0 H392 V45.0 H384 V36.0 H376 V27.0 H368 V21.0 H360 V18.0 H344 V15.0 H288 V18.0 H208 V15.0 H120 V18.0 H112 V21.0 H104 V33.0 H96 V45.0 H88 V57.0 H80 V66.0 H72 V78.0 H64 V96.0 H56 V105.0 H48 V114.0 H40 V129.0 H24 V105.0 H16 V75.0 H8 V57.0 H0Z\" fill=\"url(#pz)\"><\/path><path d=\"M0 57.0 H8 V75.0 H16 V105.0 H24 V129.0 H40 V114.0 H48 V105.0 H56 V96.0 H64 V78.0 H72 V66.0 H80 V57.0 H88 V45.0 H96 V33.0 H104 V21.0 H112 V18.0 H120 V15.0 H208 V18.0 H288 V15.0 H344 V18.0 H360 V21.0 H368 V27.0 H376 V36.0 H384 V45.0 H392 V51.0 H408 V54.0 H424 V60.0 H432 V69.0 H440 V66.0 H448 V57.0 H456 V51.0 H464 V57.0 H472 V66.0 H480 V60.0 H488 V42.0 H496 V24.0 H504 V18.0 H552 V15.0 H584 V21.0 H592 V33.0 H600 V51.0 H608 V60.0 H624 V63.0 H632 V72.0 H648 V54.0 H656 V33.0 H664 V21.0 H672 V18.0 H728 V15.0 H800 V18.0 H812 L812 21.0 H792 V18.0 H728 V21.0 H672 V24.0 H664 V36.0 H656 V57.0 H648 V75.0 H632 V66.0 H624 V63.0 H608 V54.0 H600 V36.0 H592 V24.0 H584 V18.0 H552 V21.0 H504 V27.0 H496 V45.0 H488 V63.0 H480 V69.0 H472 V60.0 H464 V54.0 H456 V60.0 H448 V69.0 H440 V72.0 H432 V63.0 H424 V57.0 H400 V54.0 H392 V48.0 H384 V39.0 H376 V30.0 H368 V24.0 H360 V21.0 H344 V18.0 H288 V21.0 H208 V18.0 H168 V21.0 H160 V33.0 H152 V54.0 H144 V66.0 H136 V60.0 H128 V54.0 H120 V57.0 H112 V66.0 H104 V75.0 H88 V72.0 H80 V75.0 H72 V84.0 H64 V99.0 H56 V108.0 H48 V117.0 H40 V132.0 H24 V108.0 H16 V78.0 H8 V60.0 H0Z\" fill=\"#e79bbf\" fill-opacity=\".7\"><\/path><\/g><path d=\"M0 0.0 H812\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 24.0 H8 V33.0 H16 V48.0 H24 V60.0 H40 V57.0 H48 V60.0 H56 V66.0 H64 V60.0 H72 V51.0 H80 V42.0 H88 V33.0 H96 V18.0 H104 V9.0 H112 V3.0 H328 V6.0 H352 V3.0 H812\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 24.0 H8 V33.0 H16 V48.0 H24 V63.0 H40 V57.0 H48 V63.0 H56 V66.0 H64 V63.0 H72 V51.0 H80 V45.0 H88 V33.0 H96 V18.0 H104 V9.0 H112 V3.0 H192 V6.0 H400 V3.0 H600 V6.0 H812\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 48.0 H8 V66.0 H16 V96.0 H24 V120.0 H40 V105.0 H48 V96.0 H56 V84.0 H64 V69.0 H72 V54.0 H80 V48.0 H88 V36.0 H96 V21.0 H104 V12.0 H112 V6.0 H192 V9.0 H400 V6.0 H592 V9.0 H812\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 48.0 H8 V66.0 H16 V96.0 H24 V120.0 H40 V108.0 H48 V96.0 H56 V87.0 H64 V72.0 H72 V57.0 H80 V48.0 H88 V36.0 H96 V24.0 H104 V12.0 H112 V9.0 H120 V6.0 H160 V9.0 H408 V6.0 H504 V9.0 H812\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 51.0 H8 V69.0 H16 V99.0 H24 V123.0 H40 V111.0 H48 V99.0 H56 V90.0 H64 V75.0 H72 V60.0 H80 V51.0 H88 V39.0 H96 V27.0 H104 V15.0 H112 V12.0 H120 V9.0 H160 V12.0 H424 V9.0 H504 V12.0 H584 V15.0 H592 V27.0 H600 V45.0 H608 V54.0 H624 V57.0 H632 V66.0 H648 V48.0 H656 V27.0 H664 V15.0 H672 V12.0 H812\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 54.0 H8 V72.0 H16 V102.0 H24 V126.0 H32 V123.0 H40 V111.0 H48 V102.0 H56 V90.0 H64 V75.0 H72 V60.0 H80 V51.0 H88 V42.0 H96 V27.0 H104 V15.0 H112 V12.0 H144 V9.0 H160 V12.0 H456 V9.0 H496 V12.0 H584 V15.0 H592 V27.0 H600 V45.0 H608 V54.0 H616 V57.0 H624 V60.0 H632 V66.0 H648 V51.0 H656 V27.0 H664 V15.0 H672 V12.0 H812\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 54.0 H8 V72.0 H16 V102.0 H24 V126.0 H40 V111.0 H48 V102.0 H56 V93.0 H64 V75.0 H72 V60.0 H80 V51.0 H88 V42.0 H96 V27.0 H104 V18.0 H112 V12.0 H248 V15.0 H280 V12.0 H344 V15.0 H408 V12.0 H584 V15.0 H592 V30.0 H600 V45.0 H608 V54.0 H616 V57.0 H624 V60.0 H632 V66.0 H640 V69.0 H648 V51.0 H656 V30.0 H664 V18.0 H672 V15.0 H728 V12.0 H812\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 57.0 H8 V75.0 H16 V105.0 H24 V129.0 H40 V114.0 H48 V105.0 H56 V96.0 H64 V78.0 H72 V63.0 H80 V54.0 H88 V45.0 H96 V30.0 H104 V21.0 H112 V15.0 H232 V18.0 H280 V15.0 H344 V18.0 H360 V21.0 H368 V27.0 H376 V36.0 H384 V42.0 H392 V48.0 H400 V51.0 H416 V54.0 H424 V60.0 H432 V69.0 H440 V66.0 H448 V57.0 H456 V51.0 H464 V57.0 H472 V63.0 H480 V60.0 H488 V42.0 H496 V24.0 H504 V18.0 H512 V15.0 H584 V18.0 H592 V33.0 H600 V48.0 H608 V57.0 H616 V60.0 H624 V63.0 H632 V69.0 H640 V72.0 H648 V54.0 H656 V33.0 H664 V21.0 H672 V18.0 H728 V15.0 H812\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 57.0 H8 V75.0 H16 V105.0 H24 V129.0 H40 V114.0 H48 V105.0 H56 V96.0 H64 V78.0 H72 V66.0 H80 V57.0 H88 V45.0 H96 V33.0 H104 V21.0 H112 V18.0 H120 V15.0 H208 V18.0 H288 V15.0 H344 V18.0 H360 V21.0 H368 V27.0 H376 V36.0 H384 V45.0 H392 V51.0 H408 V54.0 H424 V60.0 H432 V69.0 H440 V66.0 H448 V57.0 H456 V51.0 H464 V57.0 H472 V66.0 H480 V60.0 H488 V42.0 H496 V24.0 H504 V18.0 H552 V15.0 H584 V21.0 H592 V33.0 H600 V51.0 H608 V60.0 H624 V63.0 H632 V72.0 H648 V54.0 H656 V33.0 H664 V21.0 H672 V18.0 H728 V15.0 H800 V18.0 H812\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 60.0 H8 V78.0 H16 V108.0 H24 V132.0 H40 V117.0 H48 V108.0 H56 V99.0 H64 V84.0 H72 V75.0 H80 V72.0 H88 V75.0 H104 V66.0 H112 V57.0 H120 V54.0 H128 V60.0 H136 V66.0 H144 V54.0 H152 V33.0 H160 V21.0 H168 V18.0 H208 V21.0 H288 V18.0 H344 V21.0 H360 V24.0 H368 V30.0 H376 V39.0 H384 V48.0 H392 V54.0 H400 V57.0 H424 V63.0 H432 V72.0 H440 V69.0 H448 V60.0 H456 V54.0 H464 V60.0 H472 V69.0 H480 V63.0 H488 V45.0 H496 V27.0 H504 V21.0 H552 V18.0 H584 V24.0 H592 V36.0 H600 V54.0 H608 V63.0 H624 V66.0 H632 V75.0 H648 V57.0 H656 V36.0 H664 V24.0 H672 V21.0 H728 V18.0 H792 V21.0 H812\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><text x=\"88\" y=\"16.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">u<\/text><text x=\"75\" y=\"25.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">o<\/text><text x=\"64\" y=\"30.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">y<\/text><text x=\"56.5\" y=\"33.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\"> <\/text><text x=\"47.5\" y=\"30.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">s<\/text><text x=\"34.5\" y=\"30.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">s<\/text><text x=\"25\" y=\"30.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">i<\/text><text x=\"11\" y=\"16.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">m<\/text><text x=\"47.5\" y=\"79.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">s<\/text><text x=\"34.5\" y=\"91.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">s<\/text><text x=\"25\" y=\"91.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">i<\/text><text x=\"11\" y=\"49.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">m<\/text><text x=\"648.5\" y=\"28.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">n<\/text><text x=\"642.5\" y=\"37.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">o<\/text><text x=\"637\" y=\"37.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">s<\/text><text x=\"627.5\" y=\"33.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">a<\/text><text x=\"614.5\" y=\"31.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">e<\/text><text x=\"603.5\" y=\"27.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">r<\/text><text x=\"485.5\" y=\"36.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">y<\/text><text x=\"479.5\" y=\"36.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">s<\/text><text x=\"473\" y=\"37.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">u<\/text><text x=\"462\" y=\"34.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">b<\/text><text x=\"449\" y=\"34.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\"> <\/text><text x=\"439.5\" y=\"39.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">y<\/text><text x=\"434.5\" y=\"40.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">l<\/text><text x=\"425.5\" y=\"36.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">l<\/text><text x=\"412.5\" y=\"31.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">a<\/text><text x=\"399\" y=\"33.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">e<\/text><text x=\"384.5\" y=\"28.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">r<\/text><text x=\"143.5\" y=\"34.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">t<\/text><text x=\"136.5\" y=\"40.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">o<\/text><text x=\"127\" y=\"37.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">g<\/text><text x=\"112.5\" y=\"37.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">r<\/text><text x=\"102\" y=\"43.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">o<\/text><text x=\"92.5\" y=\"60.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">f<\/text>","h":162,"cx":313.98387096774195,"x0":11,"x1":648.5,"words":[{"a":3.292964939199895,"rl":0.9844863730829331,"w":"didn't","idx":7,"color":"#e79bbf","blown":false,"y":42.25},{"a":4.174785764665549,"rl":1.0845488357344149,"w":"busy","idx":6,"color":"#7fb0da","blown":false,"y":33.9},{"a":5.0225656230650815,"rl":1.0094165484321838,"w":"but","idx":7,"color":"#7fb0da","blown":false,"y":36.25},{"a":6.456551111989579,"rl":0.7566263769989161,"w":"real","idx":6,"color":"#efd35a","blown":false,"y":32.5},{"a":7.542992152770848,"rl":0.7639753100584974,"w":"miss","idx":12,"color":"#ef9f74","blown":false,"y":50.166666666666664},{"a":8.718875901266973,"rl":1.0592871243271795,"w":"you","idx":3,"color":"#ef9f74","blown":false,"y":24}],"state":{"burst":4,"layers":[{"type":"pause","seed":5.253867242767696,"sec":1.7151999999284744},{"type":"del","color":"#ef9f74","seed":8.988617746880658},{"type":"pause","seed":8.464904089366117,"sec":1.7161000000238418},{"type":"del","color":"#86c69b","seed":4.530534882383932},{"type":"pause","seed":7.8913375357503055,"sec":1.7153999999761582},{"type":"del","color":"#efd35a","seed":7.7986058624673555},{"type":"pause","seed":7.136029634421761,"sec":1.716899999976158},{"type":"pause","seed":2.669036280747781,"sec":1.7168000000715256},{"type":"del","color":"#7fb0da","seed":5.136365918656431},{"type":"pause","seed":2.4080711694819965,"sec":1.717},{"type":"del","color":"#e79bbf","seed":1.8343117923547112}],"slots":[{"ch":"D","pause":0,"pauseN":0,"cols":[]},{"ch":"e","pause":0,"pauseN":0,"cols":[]},{"ch":"a","pause":0,"pauseN":0,"cols":[]},{"ch":"r","pause":0,"pauseN":0,"cols":[]},{"ch":" ","pause":0,"pauseN":0,"cols":[]},{"ch":"M","pause":0,"pauseN":0,"cols":[]},{"ch":"o","pause":0,"pauseN":0,"cols":[]},{"ch":"m","pause":0,"pauseN":0,"cols":[]},{"ch":",","pause":0,"pauseN":0,"cols":[]},{"ch":"\n","pause":0,"pauseN":0,"cols":[]},{"ch":"I","pause":0,"pauseN":0,"cols":[]},{"ch":"'","pause":0,"pauseN":0,"cols":[]},{"ch":"m","pause":0,"pauseN":0,"cols":[]},{"ch":" ","pause":0,"pauseN":0,"cols":[]},{"ch":"s","pause":0,"pauseN":0,"cols":[]},{"ch":"o","pause":0,"pauseN":0,"cols":[]},{"ch":"r","pause":0,"pauseN":0,"cols":[]},{"ch":"r","pause":0,"pauseN":0,"cols":[]},{"ch":"y","pause":0,"pauseN":0,"cols":[]},{"ch":" ","pause":0,"pauseN":0,"cols":[]},{"ch":"I","pause":0,"pauseN":0,"cols":[]},{"ch":" ","pause":0,"pauseN":0,"cols":[]},{"ch":"d","pause":1.717,"pauseN":1,"cols":[{"ch":"f","kind":"change","color":"#e79bbf","L":10}]},{"ch":"i","pause":0,"pauseN":0,"cols":[{"ch":"o","kind":"change","color":"#e79bbf","L":10}]},{"ch":"d","pause":0,"pauseN":0,"cols":[{"ch":"r","kind":"change","color":"#e79bbf","L":10}]},{"ch":"n","pause":0,"pauseN":0,"cols":[{"ch":"g","kind":"change","color":"#e79bbf","L":10}]},{"ch":"'","pause":0,"pauseN":0,"cols":[{"ch":"o","kind":"change","color":"#e79bbf","L":10}]},{"ch":"t","pause":0,"pauseN":0,"cols":[{"ch":"t","kind":"back","color":"#e79bbf","L":10}]},{"ch":" ","pause":0,"pauseN":0,"cols":[]},{"ch":"c","pause":0,"pauseN":0,"cols":[]},{"ch":"a","pause":0,"pauseN":0,"cols":[]},{"ch":"l","pause":0,"pauseN":0,"cols":[]},{"ch":"l","pause":0,"pauseN":0,"cols":[]},{"ch":" ","pause":0,"pauseN":0,"cols":[]},{"ch":"o","pause":0,"pauseN":0,"cols":[]},{"ch":"n","pause":0,"pauseN":0,"cols":[]},{"ch":" ","pause":0,"pauseN":0,"cols":[]},{"ch":"y","pause":0,"pauseN":0,"cols":[]},{"ch":"o","pause":0,"pauseN":0,"cols":[]},{"ch":"u","pause":0,"pauseN":0,"cols":[]},{"ch":"r","pause":0,"pauseN":0,"cols":[]},{"ch":" ","pause":0,"pauseN":0,"cols":[]},{"ch":"b","pause":0,"pauseN":0,"cols":[]},{"ch":"i","pause":0,"pauseN":0,"cols":[]},{"ch":"r","pause":0,"pauseN":0,"cols":[]},{"ch":"t","pause":0,"pauseN":0,"cols":[]},{"ch":"h","pause":0,"pauseN":0,"cols":[]},{"ch":"d","pause":0,"pauseN":0,"cols":[]},{"ch":"a","pause":0,"pauseN":0,"cols":[]},{"ch":"y","pause":0,"pauseN":0,"cols":[]},{"ch":".","pause":0,"pauseN":0,"cols":[]},{"ch":" ","pause":0,"pauseN":0,"cols":[]},{"ch":"I","pause":0,"pauseN":0,"cols":[]},{"ch":" ","pause":0,"pauseN":0,"cols":[]},{"ch":"w","pause":0,"pauseN":0,"cols":[]},{"ch":"a","pause":0,"pauseN":0,"cols":[]},{"ch":"s","pause":0,"pauseN":0,"cols":[]},{"ch":" ","pause":0,"pauseN":0,"cols":[]},{"ch":"b","pause":1.7168000000715256,"pauseN":1,"cols":[{"ch":"r","kind":"change","color":"#7fb0da","L":8}]},{"ch":"u","pause":0,"pauseN":0,"cols":[{"ch":"e","kind":"change","color":"#7fb0da","L":8}]},{"ch":"s","pause":0,"pauseN":0,"cols":[{"ch":"a","kind":"change","color":"#7fb0da","L":8}]},{"ch":"y","pause":0,"pauseN":0,"cols":[{"ch":"l","kind":"change","color":"#7fb0da","L":8}]},{"ch":",","pause":0,"pauseN":0,"cols":[{"ch":"l","kind":"change","color":"#7fb0da","L":8}]},{"ch":" ","pause":0,"pauseN":0,"cols":[{"ch":"y","kind":"change","color":"#7fb0da","L":8}]},{"ch":"b","pause":0,"pauseN":0,"cols":[{"ch":" ","kind":"change","color":"#7fb0da","L":8}]},{"ch":"u","pause":0,"pauseN":0,"cols":[{"ch":"b","kind":"change","color":"#7fb0da","L":8}]},{"ch":"t","pause":0,"pauseN":0,"cols":[{"ch":"u","kind":"change","color":"#7fb0da","L":8}]},{"ch":" ","pause":0,"pauseN":0,"cols":[{"ch":"s","kind":"change","color":"#7fb0da","L":8}]},{"ch":"t","pause":0,"pauseN":0,"cols":[{"ch":"y","kind":"change","color":"#7fb0da","L":8}]},{"ch":"h","pause":0,"pauseN":0,"cols":[]},{"ch":"a","pause":0,"pauseN":0,"cols":[]},{"ch":"t","pause":0,"pauseN":0,"cols":[]},{"ch":"'","pause":0,"pauseN":0,"cols":[]},{"ch":"s","pause":0,"pauseN":0,"cols":[]},{"ch":" ","pause":1.716899999976158,"pauseN":1,"cols":[]},{"ch":"n","pause":0,"pauseN":0,"cols":[]},{"ch":"o","pause":0,"pauseN":0,"cols":[]},{"ch":"t","pause":0,"pauseN":0,"cols":[]},{"ch":" ","pause":0,"pauseN":0,"cols":[]},{"ch":"t","pause":0,"pauseN":0,"cols":[]},{"ch":"h","pause":0,"pauseN":0,"cols":[]},{"ch":"e","pause":0,"pauseN":0,"cols":[]},{"ch":" ","pause":0,"pauseN":0,"cols":[]},{"ch":"r","pause":0,"pauseN":0,"cols":[{"ch":"r","kind":"back","color":"#efd35a","L":5}]},{"ch":"e","pause":0,"pauseN":0,"cols":[{"ch":"e","kind":"back","color":"#efd35a","L":5}]},{"ch":"a","pause":0,"pauseN":0,"cols":[{"ch":"a","kind":"back","color":"#efd35a","L":5}]},{"ch":"l","pause":0,"pauseN":0,"cols":[{"ch":"s","kind":"change","color":"#efd35a","L":5}]},{"ch":" ","pause":0,"pauseN":0,"cols":[{"ch":"o","kind":"change","color":"#efd35a","L":5}]},{"ch":"r","pause":0,"pauseN":0,"cols":[{"ch":"n","kind":"change","color":"#efd35a","L":5}]},{"ch":"e","pause":0,"pauseN":0,"cols":[]},{"ch":"a","pause":0,"pauseN":0,"cols":[]},{"ch":"s","pause":0,"pauseN":0,"cols":[]},{"ch":"o","pause":0,"pauseN":0,"cols":[]},{"ch":"n","pause":0,"pauseN":0,"cols":[]},{"ch":".","pause":0,"pauseN":0,"cols":[]},{"ch":" ","pause":0,"pauseN":0,"cols":[]},{"ch":"I","pause":1.7153999999761582,"pauseN":1,"cols":[]},{"ch":" ","pause":0,"pauseN":0,"cols":[]},{"ch":"m","pause":3.431299999952316,"pauseN":2,"cols":[{"ch":"m","kind":"back","color":"#ef9f74","L":1},{"ch":"m","kind":"back","color":"#86c69b","L":3}]},{"ch":"i","pause":0,"pauseN":0,"cols":[{"ch":"i","kind":"back","color":"#ef9f74","L":1},{"ch":"i","kind":"back","color":"#86c69b","L":3}]},{"ch":"s","pause":0,"pauseN":0,"cols":[{"ch":"s","kind":"back","color":"#ef9f74","L":1},{"ch":"s","kind":"back","color":"#86c69b","L":3}]},{"ch":"s","pause":0,"pauseN":0,"cols":[{"ch":"s","kind":"back","color":"#ef9f74","L":1},{"ch":"s","kind":"back","color":"#86c69b","L":3}]},{"ch":" ","pause":0,"pauseN":0,"cols":[{"ch":" ","kind":"back","color":"#ef9f74","L":1}]},{"ch":"y","pause":0,"pauseN":0,"cols":[{"ch":"y","kind":"back","color":"#ef9f74","L":1}]},{"ch":"o","pause":0,"pauseN":0,"cols":[{"ch":"o","kind":"back","color":"#ef9f74","L":1}]},{"ch":"u","pause":0,"pauseN":0,"cols":[{"ch":"u","kind":"back","color":"#ef9f74","L":1}]},{"ch":".","pause":0,"pauseN":0,"cols":[]}]},"example":true},{"id":1765000000002,"status":"sent","date":1796352000000,"text":"Hi Sam,\nThank you for the offer. I'll have to say no this time. Let's still get coffee next week?","svg":"<defs><pattern id=\"pz\" width=\"4\" height=\"4\" patternUnits=\"userSpaceOnUse\"><rect width=\"4\" height=\"4\" fill=\"#b5b2ab\"><\/rect><rect width=\"2\" height=\"4\" fill=\"#9a978f\"><\/rect><\/pattern><filter id=\"riso\" x=\"0\" y=\"0\" width=\"100%\" height=\"100%\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".9\" numOctaves=\"2\" seed=\"7\" result=\"n\"><\/feTurbulence><feColorMatrix in=\"n\" type=\"matrix\" values=\"0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -6 4.3\" result=\"m\"><\/feColorMatrix><feComposite in=\"SourceGraphic\" in2=\"m\" operator=\"in\"><\/feComposite><\/filter><\/defs><g filter=\"url(#riso)\"><path d=\"M0 0.0 H896 L896 3.0 H856 V6.0 H848 V9.0 H840 V15.0 H832 V21.0 H824 V24.0 H752 V21.0 H744 V18.0 H736 V12.0 H728 V6.0 H720 V3.0 H0Z\" fill=\"#86c69b\" fill-opacity=\".7\"><\/path><path d=\"M0 3.0 H720 V6.0 H728 V12.0 H736 V18.0 H744 V21.0 H752 V24.0 H824 V21.0 H832 V15.0 H840 V9.0 H848 V6.0 H856 V3.0 H896 L896 3.0 H864 V6.0 H848 V12.0 H840 V15.0 H832 V21.0 H824 V24.0 H808 V27.0 H760 V24.0 H752 V21.0 H744 V18.0 H736 V12.0 H728 V9.0 H720 V6.0 H712 V3.0 H280 V6.0 H256 V3.0 H0Z\" fill=\"url(#pz)\"><\/path><path d=\"M0 3.0 H256 V6.0 H280 V3.0 H712 V6.0 H720 V9.0 H728 V12.0 H736 V18.0 H744 V21.0 H752 V24.0 H760 V27.0 H808 V24.0 H824 V21.0 H832 V15.0 H840 V12.0 H848 V6.0 H864 V3.0 H896 L896 3.0 H872 V6.0 H856 V9.0 H848 V12.0 H840 V18.0 H832 V21.0 H824 V24.0 H816 V27.0 H760 V24.0 H744 V18.0 H736 V12.0 H728 V9.0 H720 V6.0 H520 V3.0 H320 V6.0 H112 V3.0 H0Z\" fill=\"url(#pz)\"><\/path><path d=\"M0 3.0 H112 V6.0 H320 V3.0 H520 V6.0 H720 V9.0 H728 V12.0 H736 V18.0 H744 V24.0 H760 V27.0 H816 V24.0 H824 V21.0 H832 V18.0 H840 V12.0 H848 V9.0 H856 V6.0 H872 V3.0 H896 L896 6.0 H872 V9.0 H856 V12.0 H848 V15.0 H840 V21.0 H832 V24.0 H824 V27.0 H816 V30.0 H760 V27.0 H744 V21.0 H736 V15.0 H728 V12.0 H720 V9.0 H512 V18.0 H504 V30.0 H496 V45.0 H488 V57.0 H480 V51.0 H472 V42.0 H464 V36.0 H456 V27.0 H448 V18.0 H440 V12.0 H432 V9.0 H424 V6.0 H400 V9.0 H384 V6.0 H320 V9.0 H112 V6.0 H0Z\" fill=\"#efd35a\" fill-opacity=\".7\"><\/path><path d=\"M0 6.0 H112 V9.0 H320 V6.0 H384 V9.0 H400 V6.0 H424 V9.0 H432 V12.0 H440 V18.0 H448 V27.0 H456 V36.0 H464 V42.0 H472 V51.0 H480 V57.0 H488 V45.0 H496 V30.0 H504 V18.0 H512 V9.0 H720 V12.0 H728 V15.0 H736 V21.0 H744 V27.0 H760 V30.0 H816 V27.0 H824 V24.0 H832 V21.0 H840 V15.0 H848 V12.0 H856 V9.0 H872 V6.0 H896 L896 6.0 H872 V9.0 H856 V12.0 H848 V15.0 H840 V21.0 H832 V27.0 H824 V30.0 H752 V27.0 H744 V21.0 H736 V18.0 H728 V12.0 H712 V9.0 H520 V12.0 H512 V18.0 H504 V30.0 H496 V48.0 H488 V57.0 H480 V51.0 H472 V42.0 H464 V36.0 H456 V30.0 H448 V18.0 H440 V12.0 H432 V9.0 H80 V6.0 H16 V9.0 H0Z\" fill=\"url(#pz)\"><\/path><path d=\"M0 9.0 H16 V6.0 H80 V9.0 H432 V12.0 H440 V18.0 H448 V30.0 H456 V36.0 H464 V42.0 H472 V51.0 H480 V57.0 H488 V48.0 H496 V30.0 H504 V18.0 H512 V12.0 H520 V9.0 H712 V12.0 H728 V18.0 H736 V21.0 H744 V27.0 H752 V30.0 H824 V27.0 H832 V21.0 H840 V15.0 H848 V12.0 H856 V9.0 H872 V6.0 H896 L896 9.0 H872 V12.0 H856 V15.0 H848 V21.0 H840 V24.0 H832 V30.0 H824 V33.0 H752 V30.0 H744 V27.0 H736 V21.0 H728 V15.0 H712 V12.0 H520 V15.0 H512 V21.0 H504 V33.0 H496 V51.0 H488 V60.0 H480 V54.0 H472 V45.0 H464 V39.0 H456 V33.0 H448 V24.0 H440 V15.0 H432 V12.0 H384 V15.0 H376 V21.0 H368 V33.0 H360 V45.0 H344 V36.0 H336 V21.0 H328 V12.0 H80 V9.0 H24 V12.0 H0Z\" fill=\"#7fb0da\" fill-opacity=\".7\"><\/path><path d=\"M0 12.0 H24 V9.0 H80 V12.0 H328 V21.0 H336 V36.0 H344 V45.0 H360 V33.0 H368 V21.0 H376 V15.0 H384 V12.0 H432 V15.0 H440 V24.0 H448 V33.0 H456 V39.0 H464 V45.0 H472 V54.0 H480 V60.0 H488 V51.0 H496 V33.0 H504 V21.0 H512 V15.0 H520 V12.0 H712 V15.0 H728 V21.0 H736 V27.0 H744 V30.0 H752 V33.0 H824 V30.0 H832 V24.0 H840 V21.0 H848 V15.0 H856 V12.0 H872 V9.0 H896 L896 9.0 H896 V12.0 H856 V15.0 H848 V21.0 H840 V27.0 H832 V30.0 H824 V33.0 H816 V36.0 H768 V33.0 H752 V30.0 H744 V27.0 H736 V21.0 H728 V18.0 H720 V15.0 H712 V12.0 H520 V15.0 H512 V21.0 H504 V33.0 H496 V51.0 H488 V60.0 H480 V54.0 H472 V45.0 H464 V42.0 H456 V33.0 H448 V24.0 H440 V15.0 H432 V12.0 H384 V15.0 H376 V21.0 H368 V33.0 H360 V45.0 H352 V48.0 H344 V36.0 H336 V21.0 H328 V15.0 H320 V12.0 H0Z\" fill=\"url(#pz)\"><\/path><path d=\"M0 12.0 H320 V15.0 H328 V21.0 H336 V36.0 H344 V48.0 H352 V45.0 H360 V33.0 H368 V21.0 H376 V15.0 H384 V12.0 H432 V15.0 H440 V24.0 H448 V33.0 H456 V42.0 H464 V45.0 H472 V54.0 H480 V60.0 H488 V51.0 H496 V33.0 H504 V21.0 H512 V15.0 H520 V12.0 H712 V15.0 H720 V18.0 H728 V21.0 H736 V27.0 H744 V30.0 H752 V33.0 H768 V36.0 H816 V33.0 H824 V30.0 H832 V27.0 H840 V21.0 H848 V15.0 H856 V12.0 H896 V9.0 H896 L896 12.0 H896 V15.0 H856 V18.0 H848 V24.0 H840 V30.0 H832 V33.0 H824 V36.0 H816 V39.0 H768 V36.0 H752 V33.0 H744 V30.0 H736 V24.0 H728 V21.0 H720 V18.0 H712 V15.0 H520 V18.0 H512 V24.0 H504 V36.0 H496 V54.0 H488 V63.0 H480 V57.0 H472 V48.0 H464 V45.0 H456 V36.0 H448 V27.0 H440 V18.0 H432 V15.0 H384 V18.0 H376 V24.0 H368 V36.0 H360 V48.0 H352 V51.0 H344 V39.0 H336 V24.0 H328 V18.0 H312 V24.0 H304 V39.0 H296 V57.0 H288 V69.0 H280 V63.0 H272 V57.0 H264 V54.0 H256 V51.0 H240 V54.0 H232 V66.0 H224 V75.0 H216 V78.0 H208 V66.0 H200 V42.0 H192 V24.0 H184 V15.0 H0Z\" fill=\"#e79bbf\" fill-opacity=\".7\"><\/path><\/g><path d=\"M0 3.0 H720 V6.0 H728 V12.0 H736 V18.0 H744 V21.0 H752 V24.0 H824 V21.0 H832 V15.0 H840 V9.0 H848 V6.0 H856 V3.0 H896\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 3.0 H256 V6.0 H280 V3.0 H712 V6.0 H720 V9.0 H728 V12.0 H736 V18.0 H744 V21.0 H752 V24.0 H760 V27.0 H808 V24.0 H824 V21.0 H832 V15.0 H840 V12.0 H848 V6.0 H864 V3.0 H896\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 3.0 H112 V6.0 H320 V3.0 H520 V6.0 H720 V9.0 H728 V12.0 H736 V18.0 H744 V24.0 H760 V27.0 H816 V24.0 H824 V21.0 H832 V18.0 H840 V12.0 H848 V9.0 H856 V6.0 H872 V3.0 H896\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 6.0 H112 V9.0 H320 V6.0 H384 V9.0 H400 V6.0 H424 V9.0 H432 V12.0 H440 V18.0 H448 V27.0 H456 V36.0 H464 V42.0 H472 V51.0 H480 V57.0 H488 V45.0 H496 V30.0 H504 V18.0 H512 V9.0 H720 V12.0 H728 V15.0 H736 V21.0 H744 V27.0 H760 V30.0 H816 V27.0 H824 V24.0 H832 V21.0 H840 V15.0 H848 V12.0 H856 V9.0 H872 V6.0 H896\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 9.0 H16 V6.0 H80 V9.0 H432 V12.0 H440 V18.0 H448 V30.0 H456 V36.0 H464 V42.0 H472 V51.0 H480 V57.0 H488 V48.0 H496 V30.0 H504 V18.0 H512 V12.0 H520 V9.0 H712 V12.0 H728 V18.0 H736 V21.0 H744 V27.0 H752 V30.0 H824 V27.0 H832 V21.0 H840 V15.0 H848 V12.0 H856 V9.0 H872 V6.0 H896\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 12.0 H24 V9.0 H80 V12.0 H328 V21.0 H336 V36.0 H344 V45.0 H360 V33.0 H368 V21.0 H376 V15.0 H384 V12.0 H432 V15.0 H440 V24.0 H448 V33.0 H456 V39.0 H464 V45.0 H472 V54.0 H480 V60.0 H488 V51.0 H496 V33.0 H504 V21.0 H512 V15.0 H520 V12.0 H712 V15.0 H728 V21.0 H736 V27.0 H744 V30.0 H752 V33.0 H824 V30.0 H832 V24.0 H840 V21.0 H848 V15.0 H856 V12.0 H872 V9.0 H896\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 12.0 H320 V15.0 H328 V21.0 H336 V36.0 H344 V48.0 H352 V45.0 H360 V33.0 H368 V21.0 H376 V15.0 H384 V12.0 H432 V15.0 H440 V24.0 H448 V33.0 H456 V42.0 H464 V45.0 H472 V54.0 H480 V60.0 H488 V51.0 H496 V33.0 H504 V21.0 H512 V15.0 H520 V12.0 H712 V15.0 H720 V18.0 H728 V21.0 H736 V27.0 H744 V30.0 H752 V33.0 H768 V36.0 H816 V33.0 H824 V30.0 H832 V27.0 H840 V21.0 H848 V15.0 H856 V12.0 H896 V9.0 H896\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><path d=\"M0 15.0 H184 V24.0 H192 V42.0 H200 V66.0 H208 V78.0 H216 V75.0 H224 V66.0 H232 V54.0 H240 V51.0 H256 V54.0 H264 V57.0 H272 V63.0 H280 V69.0 H288 V57.0 H296 V39.0 H304 V24.0 H312 V18.0 H328 V24.0 H336 V39.0 H344 V51.0 H352 V48.0 H360 V36.0 H368 V24.0 H376 V18.0 H384 V15.0 H432 V18.0 H440 V27.0 H448 V36.0 H456 V45.0 H464 V48.0 H472 V57.0 H480 V63.0 H488 V54.0 H496 V36.0 H504 V24.0 H512 V18.0 H520 V15.0 H712 V18.0 H720 V21.0 H728 V24.0 H736 V30.0 H744 V33.0 H752 V36.0 H768 V39.0 H816 V36.0 H824 V33.0 H832 V30.0 H840 V24.0 H848 V18.0 H856 V15.0 H896 V12.0 H896\" fill=\"none\" stroke=\"rgba(0,0,0,.2)\" stroke-width=\".8\"><\/path><text x=\"828.0\" y=\"10.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".3\">y<\/text><text x=\"810.9\" y=\"12.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".3\">r<\/text><text x=\"793.8\" y=\"12.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".3\">r<\/text><text x=\"776.7\" y=\"12.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".3\">o<\/text><text x=\"759.6\" y=\"12.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".3\">S<\/text><text x=\"742.5\" y=\"10.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".3\"> <\/text><text x=\"493.5\" y=\"24.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">e<\/text><text x=\"484.5\" y=\"30.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">b<\/text><text x=\"478.5\" y=\"30.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">y<\/text><text x=\"467\" y=\"22.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">a<\/text><text x=\"453.5\" y=\"15.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">M<\/text><text x=\"355\" y=\"27.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">o<\/text><text x=\"343\" y=\"27.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">n<\/text><text x=\"294\" y=\"25.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">l<\/text><text x=\"284.5\" y=\"40.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">l<\/text><text x=\"279.5\" y=\"40.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">'<\/text><text x=\"270.5\" y=\"37.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">I<\/text><text x=\"258\" y=\"33.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\"> <\/text><text x=\"245.5\" y=\"31.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">k<\/text><text x=\"232\" y=\"33.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">n<\/text><text x=\"223.5\" y=\"39.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">i<\/text><text x=\"217\" y=\"43.5\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">h<\/text><text x=\"211\" y=\"45.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\">t<\/text><text x=\"205.5\" y=\"39.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".7\" stroke=\"#4a3d44\" stroke-opacity=\".4\" stroke-width=\".3\"> <\/text><text x=\"199.5\" y=\"39.0\" font-size=\"13\" text-anchor=\"middle\" dominant-baseline=\"middle\" fill=\"#4a3d44\" fill-opacity=\".9\" font-weight=\"700\">I<\/text>","h":108,"cx":428.29200000000003,"x0":199.5,"x1":828.05,"words":[{"a":5.124757276763447,"rl":0.8448754081513687,"w":"I'll","idx":6,"color":"#e79bbf","blown":true,"y":41.1},{"a":5.95431475670653,"rl":0.8384227629732983,"w":"have","idx":7,"color":"#e79bbf","blown":true,"y":34.5},{"a":6.97844061213499,"rl":0.9681170240191942,"w":"no","idx":3,"color":"#7fb0da","blown":true,"y":27},{"a":8.097072999658065,"rl":1.0993040044482594,"w":"Let's","idx":6,"color":"#efd35a","blown":true,"y":24.3},{"a":9.908432953631038,"rl":0.8669911521795224,"w":"week","idx":7,"color":"#86c69b","blown":true,"y":11.5}],"example":true}];
+try{if(!localStorage.getItem('hesitate.examples')){const a=gLoad(),have=new Set(a.map(e=>e.id));
+ EXAMPLES.forEach(e=>{if(!have.has(e.id))a.push(e)});gSave(a);localStorage.setItem('hesitate.examples','1')}}catch(e){}
+function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const f1=v=>v.toFixed(1);
+/* letter total = runs of deleting + pauses */
+const hesState=(slots,layers)=>layers.filter(L=>L.type==='del').length+slots.reduce((n,sl)=>n+(sl.pauseN||0),0);
+const hesNow=()=>hesState(S.slots,S.layers.filter(L=>L.type!=='del'||L.chars.length));
+function hesOf(e){if(e.state)return hesState(e.state.slots,e.state.layers.filter((L,k)=>L.type!=='del'||e.state.slots.some(sl=>sl.cols.some(c=>c.L===k))));if(e.hes!=null)return e.hes;return(e.words||[]).reduce((a,w)=>a+(w.idx||0),0)}
+const fmtDate=d=>new Date(d).toLocaleDateString('en',{month:'short',day:'numeric'});
+const STLABEL={draft:'writing',kept:'not yet',sent:'let go'};
+function firstLine(t){const s=(t||'').replace(/\s+/g,' ').trim(),m=s.match(/^.*?[.!?。！？](?=\s|$)/);let o=m?m[0]:s;if(o.length>90)o=o.slice(0,88)+'…';return o||'(empty)'}
+
+/* drafts save themselves while you write (half a second after the last keystroke) */
+let saveT=0;
+function queueSave(){clearTimeout(saveT);saveT=setTimeout(saveDraft,500)}
+function flushSave(){if(saveT){clearTimeout(saveT);saveDraft()}}
+function saveDraft(){
+ saveT=0;if(!S||S.phase!=='write')return;
+ const all=gLoad();let e=S.openId!=null&&all.find(x=>x.id===S.openId);
+ if(!S.text.trim()){if(e&&e.status==='draft'){gSave(all.filter(x=>x!==e));S.openId=null;renderLeaf()}return}
+ if(e&&e.status==='sent')return;
+ if(!e){e={id:Date.now(),status:'draft'};all.push(e);S.openId=e.id}
+ const sp=specimen();
+ Object.assign(e,{date:Date.now(),text:S.text,state:serial(),hes:hesNow(),svg:sp.svg,h:sp.h,cx:sp.cx,x0:sp.x0,x1:sp.x1});if(TO.kind&&!e.to)e.to=TO.kind;
+ if(e.status!=='kept')e.words=[];delete e.example;
+ gSave(all);renderLeaf();
+}
+addEventListener('pagehide',flushSave);
+
+/* thumbnails: the same plant as the page, small and seen through the same mosaic (filter #mosT, 3px cells):
+   still writing = a yellow flower, not sent yet = grey tufts (one per hesitated word) with white marks, flew away = a bare head.
+   colours saved by earlier palettes are mapped onto the current one */
+const OLDCOL={'#ff9a1f':'#ecc8b4','#ff4f97':'#b9919c','#48b4f0':'#cbb6d8','#ffd60a':'#ddd2c3','#e2a6bb':'#b9919c','#9db1c3':'#cbb6d8','#d9d8ad':'#ddd2c3','#a6a989':'#ddd2c3','#e8ad9a':'#ecc8b4','#b3a9d1':'#cbb6d8','#a7bfc1':'#cbb6d8','#d4a3c6':'#b9919c'};
+/* the card picture: a strip of the soil, with the little plant standing on it */
+function coreThumb(e){
+ const TW=260,TH=84,GT=26,wh=TH-GT,vw=e.x1!=null?Math.max(180,Math.min(420,e.x1-e.x0+80)):220,mid=e.x1!=null?(e.x0+e.x1)/2:(e.cx||110),x0=Math.max(0,mid-vw/2),vh=wh*vw/TW;
+ const core=(e.svg||'').replace(/#[0-9a-fA-F]{6}/g,c=>OLDCOL[c.toLowerCase()]||c);
+ const plant=thumb(e).replace('<svg width="54" height="62"',`<svg x="${TW/2-14}" y="${GT-28}" width="27" height="31"`);
+ return `<svg width="${TW}" height="${TH}" viewBox="0 0 ${TW} ${TH}" aria-hidden="true"><g filter="url(#mosC)"><rect x="0" y="${GT}" width="${TW}" height="${wh}" style="fill:var(--soil)"/><svg x="0" y="${GT+3}" width="${TW}" height="${wh-3}" viewBox="${f1(x0)} 0 ${f1(vw)} ${f1(vh)}">${core}</svg></g>${plant}</svg>`;
+}
+function thumb(e){
+ const R=mulberry(e.id%2147483647),r=(a,b)=>a+R()*(b-a),gx=27,gy=54,bend=r(-4,4),hx=gx+bend,hy=e.status==='draft'?24:21;
+ const cols=[...new Set((e.state?e.state.layers.filter(L=>L.type==='del').map(L=>L.color):[]).concat((e.words||[]).map(w=>w.color)))].filter(Boolean).map(c=>OLDCOL[String(c).toLowerCase()]||c).slice(0,3);
+ let s=`<svg width="54" height="62" viewBox="0 0 54 62" aria-hidden="true"><g filter="url(#mosT)"><rect x="1" y="${gy}" width="52" height="8" style="fill:var(--soil)"/>`;
+ cols.forEach((c,k)=>{const y=gy+2+k*2.2;s+=`<path d="M1 ${f1(y)} Q${f1(r(10,22))} ${f1(y+r(-1.2,1.6))} 27 ${f1(y+.3)} T53 ${f1(y+r(-.6,.6))}" stroke="${c}" stroke-width="2.2" fill="none"/>`});
+ /* toothed leaves and a pale green stem */
+ s+=`<path d="M${gx} ${gy} l-5 -3 l2 -1 l-5 -2 l2 -1 l-6 -2 l9 1 l1 2Z" fill="#8fb174"/><path d="M${gx} ${gy} l5 -2 l-1 -1 l5 -1 l-1 -1 l6 -1 l-8 -1 l-3 3Z" fill="#8fb174"/>`;
+ s+=`<path d="M${gx} ${gy} Q${f1(gx+bend*1.5)} ${f1((gy+hy)/2)} ${f1(hx)} ${f1(hy+2)}" stroke="#a9c792" stroke-width="1.8" fill="none"/>`;
+ let marks='';
+ if(e.status==='draft'){
+  const n=Math.round(r(13,17));for(let i=0;i<n;i++){const a=i/n*Math.PI*2+r(-.16,.16),L=r(5.5,9.5);
+   s+=`<line x1="${f1(hx+Math.cos(a)*2.4)}" y1="${f1(hy+Math.sin(a)*2.4)}" x2="${f1(hx+Math.cos(a)*L)}" y2="${f1(hy+Math.sin(a)*L)}" style="stroke:var(--petal)" stroke-width="2.6"/>`}
+  s+=`<circle cx="${f1(hx)}" cy="${hy}" r="3" style="fill:var(--petal2)"/>`;
+ }else{
+  const ws=e.words&&e.words.length?e.words:Array.from({length:3},(_,k)=>({a:r(0,6.28),rl:r(.8,1.1)}));
+  ws.forEach((w,k)=>{const n=7+Math.round(r(0,5)),wd=r(.3,.6),a0=w.a!=null?w.a:r(0,6.28);w={...w,a:a0};for(let j=0;j<n;j++){const a=w.a+r(-wd,wd),L=r(9,15)*(w.rl||1);
+    s+=`<line x1="${f1(hx)}" y1="${hy}" x2="${f1(hx+Math.cos(a)*L)}" y2="${f1(hy+Math.sin(a)*L)}" stroke="#8d8d88" stroke-width=".9"/>`}
+   if(e.status==='kept'&&e.words&&e.words.length){const L=8*(w.rl||1),x=Math.floor((hx+Math.cos(w.a)*L)/3)*3,y=Math.floor((hy+Math.sin(w.a)*L)/3)*3;marks+=`<rect x="${x}" y="${y}" width="3" height="3" fill="#fff"/>`}});
+  s+=`<circle cx="${f1(hx)}" cy="${hy}" r="2.4" fill="#b39a6a"/>`;
+ }
+ return s+'</g>'+marks+'</svg>';
+}
+
+
+/* ---------- the two circles and the letters panel ---------- */
+const CATS={kept:'not sent yet',sent:'flew away',draft:'still writing'};
+const CATCOL={kept:'light-dark(#c9c4b4,#57534a)',sent:'light-dark(#b9c0c4,#4b5156)',draft:'light-dark(#cfc8a9,#5a5543)'};
+const leafSide=$('#leafSide'),leafIn=$('#leafIn'),leafScroll=$('#leafScroll'),cards=$('#cards'),aboutSide=$('#aboutSide'),aboutIn=$('#aboutIn'),orbL=$('#orbL'),orbR=$('#orbR');
+let leafSort='time',shelf='kept';const inFlight={kept:0,sent:0,draft:0};
+const counts=()=>{const c={kept:0,sent:0,draft:0};gLoad().forEach(e=>{if(e&&c[e.status]!=null)c[e.status]++});return c};
+/* the three kinds are tabs inside the panel, each with its count (a letter still flying in is not counted yet) */
+/* the panel no longer splits into tabs: one list, and each card says for whom (to someone / to something) and where it stands */
+function renderTabs(){}
+/* ---------- the garden view: drawing a letter as a soil plate (copied from garden.html, kept in its own scope) ---------- */
+const PLATE=(()=>{
+const INK='#4a3d44',GREEN='#8e8e74',TRAIL=['#7e6a92',INK,'#c08a78'];
+const ROMAN=n=>{let s='';[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].forEach(([v,r])=>{while(n>=v){s+=r;n-=v}});return s};
+/* same letter, same plant every time */
+function rng(seed){let a=seed>>>0;return()=>{a+=0x6D2B79F5;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const f=v=>v.toFixed(1);
+
+/* plate geometry: plant above the ground line, a soil core under it, a measuring line with the words on the right */
+const PW=280,GY=200,CX=10,CW=180,MID=CX+CW/2;
+
+/* the plant on a plate is the same as on the letter page, seen through a 4px mosaic (#mosP):
+   toothed leaves, a pale green stem, a brown head; a kept letter still carries a tuft of seeds per hesitated word,
+   with white cells for its hesitations; a sent one is bare, its seeds leaving as a trail of cells */
+/* BLK = depth of the soil block's top and side faces */
+const BLK=10,CELL=4,snap=v=>Math.floor(v/CELL)*CELL;
+function leaves(r){
+ let s='';[[-1,-.35],[1,-.3],[-1,-.75]].forEach(([d,a],k)=>{const L=(46-k*12)*(.85+r()*.3),ux=Math.cos(a)*d,uy=Math.sin(a),nx=-uy,ny=ux;let P=[],Q=[];
+  for(let i=0;i<=8;i++){const u=i/8,w=Math.sin(Math.PI*Math.min(1,u*1.15))*(i%2?3.5:8)*(1-u*.35),x=MID+ux*L*u,y=GY+uy*L*u;P.push([x+nx*w,y+ny*w]);Q.push([x-nx*w*.5,y-ny*w*.5])}
+  s+=`<path d="M${P.map(p=>f(p[0])+' '+f(p[1])).join('L')}L${Q.reverse().map(p=>f(p[0])+' '+f(p[1])).join('L')}Z" fill="#8fb174"/>`});
+ return s;
+}
+function crown(words,hx,hy,r,bare){
+ const live=bare?(words.length?words:[{idx:2},{idx:1},{idx:2}]):words.filter(w=>!w.blown),n=live.length,R=38,rot=r()*Math.PI*2;let s='',top='';
+ const hair=(a,L,op)=>{const x=hx+Math.cos(a)*L,y=hy+Math.sin(a)*L;let h=`<line x1="${f(hx)}" y1="${f(hy)}" x2="${f(x)}" y2="${f(y)}" stroke="#8d8d88" stroke-width="1" stroke-opacity="${op}"/>`;
+  for(let k=-2;k<=2;k++){const d=a+k*.3;h+=`<line x1="${f(x)}" y1="${f(y)}" x2="${f(x+Math.cos(d)*6)}" y2="${f(y+Math.sin(d)*6)}" stroke="#a3a39d" stroke-width=".7" stroke-opacity="${op}"/>`}return h};
+ live.forEach((w,k)=>{
+  /* same angles and lengths as on the letter page; older plates get their own random ones */
+  const a=w.a!=null?w.a:rot+(k+.5+(r()-.5)*.76)/n*Math.PI*2,L=R*(w.rl!=null?w.rl:.68+r()*.5),ux=Math.cos(a),uy=Math.sin(a);
+  const wd=.28+.08*Math.min(6,w.idx||0),cnt=8+3*Math.min(6,w.idx||0);for(let j=0;j<cnt;j++)s+=hair(a+(r()-.5)*2*wd,L*(.75+r()*.35),.85);
+  if(bare)return;
+  const m=Math.min(8,w.idx||0);for(let j=0;j<m;j++){const t=.3+.62*(j+.5)/m,o=(j%2?1:-1)*3.4;
+   top+=`<rect x="${snap(hx+ux*L*t-uy*o)}" y="${snap(hy+uy*L*t+ux*o)}" width="${CELL}" height="${CELL}" fill="#fff"/>`}
+  const lx=hx+ux*(L+12),ly=hy+uy*(L+12),anc=ux>.3?'start':ux<-.3?'end':'middle';
+  top+=`<text x="${f(lx)}" y="${f(ly)}" font-size="10.5" text-anchor="${anc}" dominant-baseline="middle" fill="${INK}">${esc(w.w)}</text>`;
+ });
+ for(let e=0;e<1+Math.floor(r()*2);e++){const a=r()*6.28;for(let j=0;j<6;j++)s+=hair(a+(r()-.5)*.6,R*(.6+r()*.3),.7)}
+ s+=`<circle cx="${f(hx)}" cy="${f(hy)}" r="4" fill="#b39a6a"/>`;
+ return {pic:s,top};
+}
+/* a sent letter: a bare brown head, and its seeds leaving up-right as a trail of fading cells */
+function trail(words,hx,hy,r){
+ let top='';const seen=new Set();
+ words.forEach((w,k)=>{let x=hx+4,y=hy-2,a=-.35-k*.22+r()*.2;const n=7+Math.min(6,w.idx);
+  for(let i=0;i<n;i++){const g=Math.max(9,20-w.idx*1.2);a+=(r()-.5)*.25;x+=Math.cos(a)*g;y+=Math.sin(a)*g;
+   if(x>PW-4||y<6)break;const cx=snap(x),cy=snap(y),key=cx+','+cy;if(seen.has(key))continue;seen.add(key);
+   top+=`<rect x="${cx}" y="${cy}" width="${CELL}" height="${CELL}" fill="${k%2?'#8d8d88':'#fff'}" fill-opacity="${f(.95*(1-i/n*.7))}"/>`}});
+ return {pic:`<circle cx="${f(hx)}" cy="${f(hy)}" r="4" fill="#b39a6a"/>`,top};
+}
+function plateSVG(e){
+ const r=rng(e.id),kept=e.status==='kept',words=e.words||[];
+ /* the core: a window of the strata 180 px wide, centred on where the hesitation sank */
+ /* if the hesitation is spread wider than the core, the window widens and everything shrinks evenly to fit */
+ const vw=e.x1!=null?Math.max(CW,Math.min(400,e.x1-e.x0+60)):CW,k=vw/CW,mid=e.x1!=null?(e.x0+e.x1)/2:(e.cx||90);
+ const colH=Math.max(100,Math.min(420,((e.h||30)+20)/k)),x0=Math.max(0,mid-vw/2),H=GY+colH;
+ const hx=MID+(r()-.5)*14,hy=78,bend=(r()-.5)*16;
+ let s=`<svg width="${PW}" height="${H+4}" viewBox="0 0 ${PW} ${H+4}">`;
+ /* stem */
+ const plant=crown(words,hx,hy,r,!kept);if(!kept)plant.top=trail(words,hx,hy,r).top+plant.top,stem=`M${MID} ${GY}Q${f(MID+bend)} ${f((GY+hy)/2)} ${f(hx)} ${f(hy)}`;
+ s+=`<g filter="url(#mosP)">${leaves(r)}<path d="${stem}" fill="none" stroke="#7fa565" stroke-width="2.4"/>${plant.pic}</g>${plant.top}`;
+ /* soil core, through the same mosaic; colours saved under earlier palettes are mapped onto the current one */
+ const core=(e.svg||'').replace(/#[0-9a-fA-F]{6}/g,c=>OLDCOL[c.toLowerCase()]||c);
+ const D=BLK;s+=`<defs><linearGradient id="dep${e.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".12" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3b2f33" stop-opacity=".28"/></linearGradient></defs>`;
+ s+=`<g filter="url(#mosP)"><path d="M${CX+CW} ${GY}l${D} ${-D}v${colH}l${-D} ${D}Z" fill="#8c8b72"/><path d="M${CX} ${GY}l${D} ${-D}h${CW}l${-D} ${D}Z" fill="#c6c4aa"/><rect x="${CX}" y="${GY}" width="${CW}" height="${colH}" fill="#aead92"/>`;
+ const win=cls=>`<svg class="${cls}" x="${CX}" y="${GY+4}" width="${CW}" height="${colH-4}" viewBox="${f(x0)} 0 ${f(vw)} ${f((colH-4)*k)}" overflow="hidden">${core}</svg>`;
+ /* colours through the mosaic, letters drawn again on top so they stay sharp */
+ s+=`${win('core-col')}<rect x="${CX}" y="${GY}" width="${CW}" height="${colH}" fill="url(#dep${e.id})"/></g>${win('core-txt')}`;
+ /* measuring line, like the horizon scale on a soil plate, with the hesitated words at the depth their letters sank */
+ const mx=CX+CW+BLK+10;
+ s+=`<line x1="${mx}" y1="${GY}" x2="${mx}" y2="${H}" stroke="${INK}" stroke-width=".8"/>`;
+ s+=`<path d="M${mx-3} ${GY+5}L${mx} ${GY}L${mx+3} ${GY+5}M${mx-3} ${H-5}L${mx} ${H}L${mx+3} ${H-5}" fill="none" stroke="${INK}" stroke-width=".8"/>`;
+ let lastY=-99;
+ words.filter(w=>w.y!=null).sort((a,b)=>a.y-b.y).forEach(w=>{
+  let y=Math.min(H-8,GY+4+w.y/k);if(y-lastY<13)y=lastY+13;if(y>H-4)return;lastY=y;
+  s+=`<line x1="${mx-4}" y1="${f(y)}" x2="${mx+4}" y2="${f(y)}" stroke="${INK}" stroke-width=".8"/>`;
+  s+=`<text x="${mx+8}" y="${f(y)}" font-size="10.5" font-style="italic" dominant-baseline="middle" fill="${INK}" fill-opacity="${w.blown?.45:.85}">${esc(w.w)}</text>`;
+ });
+ return s+'</svg>';
+}
+return {plateSVG,ROMAN};
+})();
+
+function renderLeaf(){
+ setTimeout(fluffBudget,0);
+ $('#newLetter').hidden=false;
+ const all=gLoad().filter(e=>e&&e.text!=null&&STLABEL[e.status]);
+ const st=e=>(e.to?'to '+e.to+' · ':'')+STLABEL[e.status];
+ all.sort(leafSort==='hes'?(a,b)=>hesOf(b)-hesOf(a)||b.date-a.date:(a,b)=>b.date-a.date);
+ const wide=document.body.classList.contains('leaf-wide');
+ const num=new Map(gLoad().filter(Boolean).sort((a,b)=>a.id-b.id).map((e,i)=>[e.id,i+1]));
+ if(wide&&all.length){cards.innerHTML=all.map(e=>`<button class="plate${S&&e.id===S.openId?' on':''}" data-id="${e.id}" type="button">${PLATE.plateSVG(e)}<span class="cap"><b>plate ${PLATE.ROMAN(num.get(e.id))} · ${e.example?'example':fmtDate(e.date)} · hesitation ${hesOf(e)} · ${st(e)}</b><q>${esc(firstLine(e.text))}</q></span></button>`).join('');return}
+ /* the list is split by where each letter stands; the card itself only keeps its first sentence, a mark for who it is to, the date and the index */
+ const TOMARK={someone:'→',something:'○'};
+ const card=e=>`<button class="card${S&&e.id===S.openId?' on':''}" data-id="${e.id}" type="button"><span class="th">${coreThumb(e)}</span><span class="tx"><span class="first">${e.to?`<i class="to" title="to ${e.to}">${TOMARK[e.to]}</i> `:''}${esc(firstLine(e.text))}</span><span class="meta">${fmtDate(e.date)}${e.example?' · example':''} · ${hesOf(e)}</span></span></button>`;
+ cards.innerHTML=all.length?['draft','kept','sent'].map(k=>{const g=all.filter(e=>e.status===k);return g.length?`<h4 class="grp">${STLABEL[k]}<span>${g.length}</span></h4>`+g.map(card).join(''):''}).join('')+`<p class="tokey">→ to someone · ○ to something · the number is how many times you hesitated</p>`
+  :`<p class="empty">nothing yet.</p>`;
+}
+const leafOpen=()=>document.body.classList.contains('leaf-open');
+function openShelf(cat){
+ setTimeout(fluffBudget,0);closeAbout();if(cat)shelf=cat;renderLeaf();leafScroll.inert=false;document.body.classList.add('leaf-open');orbL.classList.add('open');orbL.setAttribute('aria-expanded','true');
+}
+function openLeaf(cat){openShelf(cat)}
+function closeLeaf(){if(!leafOpen())return;document.body.classList.remove('leaf-open','leaf-wide');$('#toGarden').setAttribute('aria-pressed','false');$('#toGarden').textContent='garden ⤢';$('#leafTitle').textContent='your seeds';leafScroll.inert=true;orbL.classList.remove('open');orbL.setAttribute('aria-expanded','false')}
+function openAbout(){closeLeaf();aboutIn.inert=false;orbR.classList.add('open');orbR.setAttribute('aria-expanded','true');document.body.classList.add('about-open')}
+function closeAbout(){if(!document.body.classList.contains('about-open'))return;document.body.classList.remove('about-open');aboutIn.inert=true;orbR.classList.remove('open');orbR.setAttribute('aria-expanded','false')}
+orbL.addEventListener('click',()=>leafOpen()?closeLeaf():openShelf());
+orbR.addEventListener('click',()=>document.body.classList.contains('about-open')?closeAbout():openAbout());
+
+$('#aboutClose').addEventListener('click',closeAbout);
+const catEl=$('#catalog');
+function openCatalog(){catEl.hidden=false;requestAnimationFrame(()=>catEl.classList.add('on'));catEl.scrollTop=0;$('#catClose').focus()}
+function closeCatalog(){if(catEl.hidden)return false;catEl.classList.remove('on');setTimeout(()=>{catEl.hidden=true},400);return true}
+$('#openCatalog').addEventListener('click',openCatalog);$('#catClose').addEventListener('click',closeCatalog);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!catEl.hidden){e.stopImmediatePropagation();closeCatalog()}},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeLeaf();closeAbout()}});
+addEventListener('pointerdown',e=>{const b=document.body.classList;
+ if(b.contains('leaf-open')&&!e.target.closest('#leafScroll,#orbL'))closeLeaf();
+ if(b.contains('about-open')&&!e.target.closest('#aboutIn,#orbR,#catalog'))closeAbout()},true);
+hint.addEventListener('click',e=>{const a=e.target.closest('.toLeaf');if(a){e.preventDefault();openShelf(a.dataset.cat||'kept')}});
+$('#sortBy').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;leafSort=b.dataset.s;
+ $('#sortBy').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));slideKnob($('#sortBy'));renderLeaf()});
+/* move a pill's knob under its pressed button; the first placement jumps, later ones slide */
+/* pull the panel wide and it becomes the garden; press again to fold it back into the list */
+$('#toGarden').addEventListener('click',()=>{const w=document.body.classList.toggle('leaf-wide');
+ $('#toGarden').setAttribute('aria-pressed',w);$('#toGarden').textContent=w?'⤡ list':'garden ⤢';$('#leafTitle').textContent=w?'garden':'your seeds';renderLeaf();leafScroll.scrollTop=0;
+ setTimeout(knobsAll,650)});
+function slideKnob(p){const b=p.querySelector('button[aria-pressed=true]'),k=p.querySelector('.knob');if(!b||!b.offsetWidth)return;
+ k.style.left=(b.offsetLeft-1)+'px';k.style.width=b.offsetWidth+'px';if(!p.classList.contains('ready'))requestAnimationFrame(()=>p.classList.add('ready'))}
+const knobsAll=()=>document.querySelectorAll('.pill').forEach(slideKnob);
+addEventListener('resize',knobsAll);document.fonts&&document.fonts.ready.then(knobsAll);slideKnob($('#sortBy'));
+$('#newLetter').addEventListener('click',()=>{reset();renderLeaf();closeLeaf()});
+cards.addEventListener('click',e=>{const b=e.target.closest('.card,.plate');if(!b)return;const en=gLoad().find(x=>x.id===+b.dataset.id);if(en)openEntry(en);closeLeaf()});
+
+/* a letter that was just kept or sent: no envelope any more, its count goes up and the circle on the left swells once */
+function fileLetter(cat,before,from){
+ const env=orbL;renderTabs();env.classList.remove('bump');void env.offsetWidth;env.classList.add('bump');
+}
+/* opening a letter from the leaf: a draft goes back to writing; a kept one regrows its dandelion (same crown) so it can be blown;
+   a sent one shows its soil, its words and the bare stem, read only */
+function openEntry(e){
+ if(S.openId===e.id&&S.phase!=='done')return;
+ reset();skyHand=false;if(e.to)TO.kind=e.to;
+ if(e.status==='sent')showSent(e);
+ else if(e.state){restore(e);if(e.status==='kept'&&S.text.trim()){S.shape=e.words;$('#send').click()}}
+ renderLeaf();
+}
+function showSent(e){
+ S.openId=e.id;S.view=e;
+ if(e.state)loadState(e);else{S.text=e.text;ta.value=e.text}
+ S.phase='view';ta.blur();
+ const names=new Set((e.words||[]).map(w=>w.w));S.hot=new Set();
+ words(S.text).forEach(o=>{if(names.has(o.w))for(let i=o.i;i<o.i+o.len;i++)S.hot.add(i)});
+ render();
+ const lr=line.getBoundingClientRect(),tp=S.slots.reduce((a,sl)=>a+sl.pause,0);
+ S.stem={x:W/2,len:Math.min(300,130+tp*9),bend:rnd(-8,8)};S.seeds=[];S.roots=null;S.t=1;
+ $('#send').hidden=true;$('#again').hidden=false;
+ setHint('view','Sent '+fmtDate(e.date)+'.');
+}
+
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(S.phase==='write')caretTick(now,dt);step(dt,now/1000);drawAscii(now/1000);syncCrownFluff();requestAnimationFrame(loop)}
+
+/* ---------- reading a seed ---------- */
+addEventListener('pointerdown',e=>{
+ if(S.phase!=='blow'&&S.phase!=='done'||e.target.closest('#bar,#ground,.side,.tab'))return;
+ const t=performance.now()/1000;let best=null,bd=26;
+ S.seeds.forEach(s=>{const p=s.att?tipPos(s,t):{x:s.x,y:s.y-8};const d=Math.hypot(p.x-e.clientX,p.y-e.clientY);if(d<bd){bd=d;best=s}});
+ if(!best){tip.style.display='none';return}
+ tip.innerHTML=`<b style="font-size:18px">${esc(best.word)}</b><br>retyped ${best.back}×<br>changed ${best.change}×<br>withdrew ${best.withdraw} letters<br>paused ${best.ps.toFixed(1)}s`;
+ tip.style.display='block';tip.style.left=Math.min(W-270,e.clientX+14)+'px';tip.style.top=Math.max(10,e.clientY-70)+'px';
+});
+
+/* ---------- ground drag ---------- */
+const gr=$('#ground');let drag=false;
+gr.addEventListener('pointerdown',e=>{drag=true;skyHand=true;gr.setPointerCapture(e.pointerId)});
+gr.addEventListener('pointermove',e=>{if(drag){setSky(e.clientY);if(S.phase==='write')renderStrata()}});
+['pointerup','pointercancel'].forEach(ev=>gr.addEventListener(ev,()=>drag=false));
+addEventListener('resize',()=>{size();render()});
+
+size();reset();requestAnimationFrame(loop);
+/* ---------- peek: hover a flown word in a sent letter ---------- */
+const PEEK={w:170,h:110,cross:5.5,px:3};
+{const pk=$('#peek'),pc=pk.querySelector('canvas'),pcx=pc.getContext('2d');let cur=null,raf=0,t0=0;
+ const fit=()=>{const d=devicePixelRatio||1;pc.width=PEEK.w*d;pc.height=PEEK.h*d;pc.style.width=PEEK.w+'px';pc.style.height=PEEK.h+'px';pcx.setTransform(d,0,0,d,0,0)};fit();
+ const flown=()=>{if(!S||!(S.phase==='done'||S.phase==='view')||!S.hot||!S.hot.size)return[];return words(S.text).filter(o=>S.hot.has(o.i))};
+ const frame=now=>{const u=((now-t0)/1000/PEEK.cross)%1,W2=PEEK.w,H2=PEEK.h;pcx.clearRect(0,0,W2,H2);
+  /* the seed rises from lower left to upper right, rocking a little, umbrella first */
+  const x=-30+(W2+70)*u,y=H2*.82-(H2*.62)*u+Math.sin(u*Math.PI*3)*8,a=Math.PI*.75+Math.sin(u*Math.PI*4)*.18;
+  seedMosaic(x,y,a,1,pcx,PEEK.px);raf=RM?0:requestAnimationFrame(frame)};
+ const show=o=>{if(cur===o.i)return;cur=o.i;const sp=line.querySelectorAll('.c'),a=sp[o.i].getBoundingClientRect(),b=sp[o.i+o.len-1].getBoundingClientRect();
+  const cx=(a.left+b.right)/2,top=Math.min(a.top,b.top);pk.style.left=Math.max(8,Math.min(innerWidth-PEEK.w-8,cx-PEEK.w/2))+'px';pk.style.top=Math.max(8,top-PEEK.h-14)+'px';
+  pk.classList.add('on');if(!raf){t0=performance.now()-PEEK.cross*1000*.15;raf=requestAnimationFrame(frame)}};
+ const hide=()=>{document.documentElement.style.cursor='';if(cur===null)return;cur=null;pk.classList.remove('on');setTimeout(()=>{if(cur===null&&raf){cancelAnimationFrame(raf);raf=0}},300)};
+ addEventListener('pointermove',e=>{const ws=flown();if(!ws.length||(e.target.closest&&e.target.closest('.side,#intro')))return hide();const sp=line.querySelectorAll('.c');
+  const hit=ws.find(o=>{for(let i=o.i;i<o.i+o.len;i++){const r=sp[i]&&sp[i].getBoundingClientRect();if(r&&e.clientX>=r.left-2&&e.clientX<=r.right+2&&e.clientY>=r.top-2&&e.clientY<=r.bottom+2)return true}return false});
+  document.documentElement.style.cursor=hit?'pointer':'';hit?show(hit):hide()},{passive:true});
+ addEventListener('scroll',hide,true);addEventListener('resize',fit)}
+/* ---------- opening ----------
+   a giant mosaic seed hangs still in the sky: nothing has been decided yet. choose to someone / to something,
+   and it spins, falls and plants itself where the dandelion will grow; then the ground asks you a question.
+   INTRO.fall = seconds to fall · INTRO.spins = turns on the way down · INTRO.cellBig / cellSmall = mosaic cell size at the top / when planted
+   INTRO.land = how long it rests in the ground before the page opens */
+const INTRO={fall:3.6,spins:2.5,cellBig:10,cellSmall:4,land:.8};
+const introEnd=(()=>{
+ const intro=$('#intro'),c=$('#introSeed'),cx=c.getContext('2d'),ch=$('#choose'),pick=$('#toPick');
+ const off=document.createElement('canvas'),oc=off.getContext('2d');
+ let st='still',t0=performance.now(),tf=0,raf=0,kind=null,done=false;
+ const fit=()=>{const d=devicePixelRatio||1;c.width=innerWidth*d;c.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0)};fit();addEventListener('resize',fit);
+ /* the seed, drawn small and blown up cell by cell like the rest of the page. (x,y) = the hub where the hairs meet; spin squeezes it sideways as it turns */
+ function seed(x,y,s,spin,tilt,p){
+  const Ls=150*s,Lh=105*s,R=Ls+40*s;
+  const x0=Math.floor((x-R)/p)*p,y0=Math.floor((y-R)/p)*p,n=Math.ceil(2*R/p)+2;
+  if(off.width!==n||off.height!==n){off.width=n;off.height=n}
+  oc.setTransform(1,0,0,1,0,0);oc.clearRect(0,0,n,n);oc.setTransform(1/p,0,0,1/p,-x0/p,-y0/p);oc.translate(x,y);oc.rotate(tilt);oc.lineCap='round';
+  oc.strokeStyle='rgba(214,208,196,.95)';oc.lineWidth=Math.max(2,3*s);oc.beginPath();oc.moveTo(0,0);oc.lineTo(0,Ls);oc.stroke();
+  oc.fillStyle='#8a7350';oc.beginPath();oc.ellipse(0,Ls+10*s,5*s+1,14*s+2,0,0,7);oc.fill();
+  /* the hairs: a round puff, not a fan. rays spread over the upper part of a ball (an open dome above the stalk), turning about the stalk as it spins; the far ones are fainter */
+  oc.lineWidth=Math.max(2,2.6*s);const N=14,GA=Math.PI*(3-Math.sqrt(5));
+  const rays=[];for(let i=0;i<N;i++){const th=Math.acos(1-(i+.5)/N*1.3),ph=i*GA+spin,dx=Math.sin(th)*Math.cos(ph),dy=-Math.cos(th),dz=Math.sin(th)*Math.sin(ph);rays.push([dx,dy,dz])}
+  rays.sort((a,b)=>a[2]-b[2]).forEach(([dx,dy,dz])=>{const hx=dx*Lh,hy=dy*Lh;oc.strokeStyle=`rgba(255,255,255,${(.55+.42*(dz+1)/2).toFixed(2)})`;oc.beginPath();oc.moveTo(0,0);oc.lineTo(hx,hy);oc.stroke()});
+  cx.imageSmoothingEnabled=false;cx.drawImage(off,0,0,n,n,x0,y0,n*p,n*p)}
+ const geo=()=>{const W=innerWidth,sk=skyH,s0=Math.min(1.4,sk*.6/300),s1=.3;return{x0:W/2,y0:sk/2-30*s0,s0,s1,y1:sk+4-(150+24)*s1}};
+ function frame(now){const g=geo(),t=(now-t0)/1000;cx.clearRect(0,0,innerWidth,innerHeight);let x,y,s,spin,tilt,cell;
+  if(st==='still'){x=g.x0+Math.sin(t*.6)*3;y=g.y0+Math.sin(t*.9)*4;s=g.s0;spin=Math.sin(t*.5)*.35;tilt=Math.sin(t*.7)*.04;cell=INTRO.cellBig;waver(t);ch.style.top=Math.min(skyH-50,g.y0+190*g.s0+20)+'px'}
+  else{const u=RM?1:Math.min(1,(now-tf)/1000/INTRO.fall),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+   x=g.x0+Math.sin(u*Math.PI*2)*50*(1-u);y=g.y0+(g.y1-g.y0)*e;s=g.s0+(g.s1-g.s0)*e;spin=e*Math.PI*2*INTRO.spins;tilt=Math.sin(u*Math.PI*3)*.22*(1-u);
+   cell=Math.round(INTRO.cellBig+(INTRO.cellSmall-INTRO.cellBig)*e);if(u>=1&&st==='fall'){st='land';setTimeout(finish,INTRO.land*1000)}}
+  seed(x,y,s,spin,tilt,cell);if(!done)raf=requestAnimationFrame(frame)}
+ function finish(){if(done)return;done=true;document.body.classList.remove('intro');intro.classList.add('gone');intro.setAttribute('aria-hidden','true');
+  if(kind){TO.kind=kind;pickQ();render()}ta.focus();setTimeout(()=>cancelAnimationFrame(raf),1000)}
+ /* WAVER: how the patch drifts while you haven't chosen. speed = how fast it wanders · lean = how far it goes toward the word you point at (0..1) · tremble = px of jitter */
+ const WAVER={speed:.5,lean:.75,tremble:3};let over=null,wv=.5;
+ const bs=[...pick.querySelectorAll('button')],kn=pick.querySelector('.knob');
+ bs.forEach(b=>{b.addEventListener('pointerenter',()=>over=b);b.addEventListener('pointerleave',()=>over=null);b.addEventListener('focus',()=>over=b);b.addEventListener('blur',()=>over=null)});
+ const waver=t=>{const free=.5+.42*Math.sin(t*WAVER.speed)+.12*Math.sin(t*WAVER.speed*2.7+1),goal=over?(over===bs[0]?.5-.5*WAVER.lean:.5+.5*WAVER.lean)+.08*Math.sin(t*1.3):free;
+  wv+=(goal-wv)*.04;const a=bs[0],b=bs[1],L=a.offsetLeft+(b.offsetLeft-a.offsetLeft)*wv,Wd=a.offsetWidth+(b.offsetWidth-a.offsetWidth)*wv,j=RM?0:Math.sin(t*9)*WAVER.tremble*(over?.4:1);
+  kn.style.left=(L-1+j)+'px';kn.style.width=Wd+'px'};
+ pick.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{pick.classList.add('settle');if(st!=='still')return;kind=b.dataset.k;
+  pick.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));slideKnob(pick);ch.classList.add('off');st='fall';tf=performance.now()}));
+ addEventListener('keydown',e=>{if(!done&&st!=='still'&&e.key==='Escape'){e.preventDefault();finish()}},true);
+ raf=requestAnimationFrame(frame);
+ return finish})();
+{const q=+(new URLSearchParams(location.search).get('open')||(location.hash.match(/^#open-(\d+)$/)||[])[1]||0),e=q&&gLoad().find(x=>x.id===q);if(e){introEnd();openEntry(e)}}
+/* ---------- the tangles: TWEAK HERE ----------
+   YARN.threads  how many separate threads · YARN.loops  how many turns each thread makes
+   YARN.r        rough radius of the tangle, px · YARN.wander  how far loops stray from a round shape (0 = a neat ball)
+   YARN.width    thread thickness range, px · blur: --yarnBlur in the CSS (.orb .yarn) */
+const YARN={threads:6,loops:14,r:48,wander:.45,width:[.6,1.6]};
+function yarn(seed){
+ const R=mulberry(seed),r=(a,b)=>a+R()*(b-a),C=94;let p='';
+ for(let t=0;t<YARN.threads;t++){
+  const pts=[];let a=r(0,7);
+  for(let k=0;k<YARN.loops*3;k++){a+=r(.9,2.6);const rad=YARN.r*(1-YARN.wander+YARN.wander*2*Math.pow(R(),.7))*r(.35,1);
+   pts.push([C+Math.cos(a)*rad*r(.85,1.15),C+Math.sin(a)*rad])}
+  let d=`M${f1(pts[0][0])} ${f1(pts[0][1])}`;
+  for(let k=1;k<pts.length-1;k++){const mx=(pts[k][0]+pts[k+1][0])/2,my=(pts[k][1]+pts[k+1][1])/2;d+=` Q${f1(pts[k][0])} ${f1(pts[k][1])} ${f1(mx)} ${f1(my)}`}
+  p+=`<path d="${d}" fill="none" stroke="currentColor" stroke-width="${f1(r(...YARN.width))}" stroke-opacity="${f1(r(.45,.9))}" stroke-linecap="round"/>`;
+ }
+ return `<svg viewBox="0 0 188 188" aria-hidden="true">${p}</svg>`;
+}
+document.querySelector('#orbL .yarn').innerHTML=yarn(31);
+document.querySelector('#orbR .yarn').innerHTML=yarn(77);
+/* labels set on circles around the tangles. at = where on the circle the words sit, in degrees (0 = rightmost point, -90 = top, -180 = leftmost);
+   lines = each line of the label and how far from the centre its circle is (r, px). bigger r = further out */
+const RING={L:{at:-48,lines:[['seeds',74]]},R:{at:-132,lines:[['why',90],['hesitate?',72]]}};
+function ring(el,cfg,id){const C=140,a=cfg.at*Math.PI/180;el.setAttribute('viewBox','0 0 280 280');
+ el.innerHTML=cfg.lines.map(([t,r],k)=>{const a0=a-Math.PI/2,x0=C+r*Math.cos(a0),y0=C+r*Math.sin(a0),x1=C-r*Math.cos(a0),y1=C-r*Math.sin(a0);
+  return `<path id="${id}${k}" d="M${f1(x0)} ${f1(y0)}A${r} ${r} 0 1 1 ${f1(x1)} ${f1(y1)}A${r} ${r} 0 1 1 ${f1(x0)} ${f1(y0)}" fill="none"/><text><textPath href="#${id}${k}" startOffset="25%" text-anchor="middle">${t}</textPath></text>`}).join('')}
+ring(document.querySelector('#orbL .ring'),RING.L,'ringL');ring(document.querySelector('#orbR .ring'),RING.R,'ringR');
+/* ---------- fluff: TWEAK HERE ----------
+   FLUFF.blur     how blurred the words under a fluff are, px
+   FLUFF.tint     how white the fluff is (0 = clear glass, .5 = milky)
+   FLUFF.perIdx   one fluff over a word for every this many units of hesitation index (at least 1)
+   FLUFF.maxWord  most fluffs on one word · FLUFF.thumb  fluffs on a not-yet thumbnail, [fewest, most]
+   FLUFF.sway     seconds for one slow sway, [fastest, slowest] (each fluff picks its own)
+   FLUFF.drift    how far a fluff drifts while swaying, px
+   FLUFF.budget   at most this many fluffs sway at once; the rest stay still (still blurred). reduced motion: none sway
+   FLUFF.wander   how far a crown fluff roams from its spot, px · FLUFF.speed  how fast it roams (1 = slow drift, 2 = twice as fast)
+   crown fluffs never sit still on a word: each one roams in and out along its word's ray, so the word is only now and then fogged */
+const FLUFF={blur:6,tint:.06,perIdx:3,maxWord:5,thumb:[2,4],sway:[3.5,7.5],drift:5,budget:40,wander:34,speed:1};
+const stillMotion=matchMedia('(prefers-reduced-motion: reduce)');
+document.documentElement.style.setProperty('--FLUFF_BLUR',FLUFF.blur+'px');
+document.documentElement.style.setProperty('--FLUFF_TINT',FLUFF.tint);
+/* one fluff: w×h px, never a perfect circle; its own sway rhythm */
+function fluffHTML(x,y,w,h,R){
+ const r=(a,b)=>a+R()*(b-a),br=()=>Math.round(r(38,62))+'%',d=FLUFF.drift;
+ return `<i class="fp" style="transform:translate(${f1(x)}px,${f1(y)}px)"><i class="fluff" style="width:${f1(w)}px;height:${f1(h)}px;margin:${f1(-h/2)}px 0 0 ${f1(-w/2)}px;border-radius:${br()} ${br()} ${br()} ${br()} / ${br()} ${br()} ${br()} ${br()};--dx:${f1(r(-d,d))}px;--dy:${f1(r(-d,d)*.7)}px;--rot:${f1(r(-14,14))}deg;--dur:${f1(r(...FLUFF.sway))}s;--delay:${f1(-r(0,8))}s"></i></i>`;
+}
+/* a not-yet letter's thumbnail: a few fluffs over its puffball */
+function thumbFluff(e){
+ const R=mulberry((e.id*7)%2147483647),r=(a,b)=>a+R()*(b-a),n=Math.round(FLUFF.thumb[0]+(FLUFF.thumb[1]-FLUFF.thumb[0])*Math.min(1,hesOf(e)/30));let h='';
+ for(let k=0;k<n;k++)h+=fluffHTML(27+r(-12,12),20+r(-10,10),r(15,24),r(12,20),R);
+ return h;
+}
+/* only FLUFF.budget fluffs sway at once: the crown's first, then the visible thumbnails */
+function fluffBudget(){
+ const list=[...document.querySelectorAll('#fluffs .fp:not(.leave) .fluff')];
+ if(document.body.classList.contains('leaf-open'))list.push(...document.querySelectorAll('#cards .fluff'));
+ document.querySelectorAll('#cards .fluff,#fluffs .fp.leave .fluff').forEach(f=>f.classList.add('still'));
+ list.forEach((f,i)=>f.classList.toggle('still',i>=FLUFF.budget));
+}
+/* the crown: every hesitated word sits under fluff (more fluff, more hesitation). a seed that flies off takes its fluff with it */
+const fluffLayer=$('#fluffs');
+function syncCrownFluff(){
+ const live=S.phase==='blow'||S.phase==='done';
+ if(!live){if(fluffLayer.firstChild){fluffLayer.innerHTML='';S.seeds.forEach(s=>s.fl=null)}return}
+ let changed=false;
+ S.seeds.forEach(s=>{
+  if(s.att&&s.lab){
+   if(!s.fl){const R=mulberry(((s.no||1)*9973+(s.word.length*31))%2147483647),r=(a,b)=>a+R()*(b-a),n=Math.max(1,Math.min(FLUFF.maxWord,Math.ceil(s.idx/FLUFF.perIdx)));
+    s.fl=[];for(let k=0;k<n;k++){const w=r(22,40),hh=w*r(.7,1.05);
+     fluffLayer.insertAdjacentHTML('beforeend',fluffHTML(0,0,w,hh,R));
+     /* u0: where along the ray it hangs out (0 = flower head, 1 = the word); it roams around that */
+     s.fl.push({el:fluffLayer.lastElementChild,u0:r(.3,.85),ax:r(.5,1),ay:r(.5,1),w1:r(.25,.55),w2:r(.2,.5),w3:r(.12,.3),p1:r(0,7),p2:r(0,7),p3:r(0,7)})}
+    changed=true}
+   const hd=head(),lx=s.lab.x+s.lab.w/2,ly=s.lab.y,dx=lx-hd.x,dy=ly-hd.y,L=Math.hypot(dx,dy)||1,px=-dy/L,py=dx/L,T=performance.now()/1000*FLUFF.speed,A=FLUFF.wander;
+   s.fl.forEach(o=>{
+    /* roams in and out along the ray (sometimes past the word, sometimes back to the head) and side to side across it */
+    const u=stillMotion.matches?o.u0:o.u0+.45*Math.sin(T*o.w3+o.p3),side=stillMotion.matches?0:A*o.ax*Math.sin(T*o.w1+o.p1),wob=stillMotion.matches?0:A*.4*o.ay*Math.sin(T*o.w2+o.p2);
+    o.el.style.transform=`translate(${f1(hd.x+dx*u+px*side+dx/L*wob)}px,${f1(hd.y+dy*u+py*side+dy/L*wob)}px)`});
+  }else if(!s.att&&s.fl){
+   /* blown: the fluff drifts off with the seed's push and thins out; the word underneath is clear at once */
+   s.fl.forEach(o=>{const el=o.el,m=/translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(el.style.transform)||[0,0,0];
+    el.classList.add('leave');void el.offsetWidth;
+    el.style.transform=`translate(${f1(+m[1]+(s.vx||80)*1.6+40)}px,${f1(+m[2]+(s.vy||-30)*1.6-30)}px)`;el.style.opacity='0';
+    setTimeout(()=>el.remove(),1700)});
+   s.fl=null;changed=true;
+  }
+ });
+ if(changed)fluffBudget();
+}
+
+renderLeaf();
+
+/* ---------- the ground: TWEAK HERE ----------
+   GROUND.bands  the stripes from top to bottom: y = where the stripe's wavy top edge sits (px from the top of the band),
+                 amp = how high its waves go, col = colour. the last one is the soil colour, so the band melts into the soil
+   GROUND.wave   how long the waves are (bigger = longer, gentler hills; one hill ≈ 6 × this, px) · GROUND.crinkle  how crumpled the edges are (feDisplacementMap scale)
+   GROUND.felt   felt / crayon speckle: lower = more white specks */
+const GROUND={bands:[{y:6,amp:3,col:'light-dark(#b0b293,#55664c)'},{y:13,amp:2.5,col:'light-dark(#959879,#4c6447)'},{y:20,amp:2,col:'var(--soil)'}],
+ wave:[60,110],crinkle:3,felt:5.2};
+function drawGround(){
+ const g=$('#groundArt'),w=innerWidth,h=30,R=mulberry(4242),r=(a,b)=>a+R()*(b-a);
+ let p='';
+ GROUND.bands.forEach(B=>{
+  const l1=r(...GROUND.wave),l2=r(...GROUND.wave)*.45,p1=r(0,7),p2=r(0,7),yy=x=>B.y+B.amp*Math.sin(x/l1+p1)+B.amp*.45*Math.sin(x/l2+p2);
+  let d=`M-20 ${f1(yy(-20))}`;for(let x=-20;x<=w+20;x+=6)d+=` L${x} ${f1(yy(x))}`;
+  if(B.line){let d2=d;for(let x=w+20;x>=-20;x-=6)d2+=` L${x} ${f1(yy(x)+2.2+Math.sin(x/37)*.8)}`;p+=`<path d="${d2}Z" style="fill:${B.col}" opacity=".85"/>`;return}
+  p+=`<path d="${d} L${w+20} ${h} L-20 ${h}Z" style="fill:${B.col}"/>`;
+ });
+ g.setAttribute('viewBox',`0 0 ${w} ${h}`);g.setAttribute('width',w);g.setAttribute('height',h);
+ g.innerHTML=`<defs><filter id="gcr" x="-2%" y="-30%" width="104%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".02 .09" numOctaves="3" seed="9" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="${GROUND.crinkle}" xChannelSelector="R" yChannelSelector="G" result="d"/>`+
+  `<feTurbulence type="fractalNoise" baseFrequency=".8 .5" numOctaves="2" seed="3" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -6 ${GROUND.felt}" result="sp"/><feComposite in="d" in2="sp" operator="in"/></filter></defs><g filter="url(#gcr)">${p}</g>`;
+}
+drawGround();addEventListener('resize',drawGround);
+/* glyph widths change once the web font arrives; re-measure so the strata sit under the right letters */
+if(document.fonts)document.fonts.ready.then(()=>{sprites.clear();size();render()});
+}
+</script>
+</body>
+</html>
