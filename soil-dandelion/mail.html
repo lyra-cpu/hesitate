@@ -872,7 +872,8 @@ addEventListener('keyup',e=>{if(e.code==='Space')held=false});
 const bb=$('#blow');
 bb.addEventListener('pointerdown',e=>{ptrHeld=true;bb.setPointerCapture(e.pointerId)});
 ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>bb.addEventListener(ev,()=>ptrHeld=false));
-$('#again').addEventListener('click',()=>{reset();renderLeaf()});
+/* write another: start over from the opening page (the seed, and 'to someone or something?'). the letter is already filed; the page reloads clean, without ?open= */
+$('#again').addEventListener('click',()=>{flushSave();location.href=location.pathname});
 
 /* microphone breath (from lessons/dandelion.html): calibrate to the room, then RMS above threshold = blowing */
 let micOn=false,analyser=null,abuf=null,thr=.05;
