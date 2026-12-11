@@ -1116,9 +1116,11 @@ function serial(){const Li=new Map(S.layers.map((L,i)=>[L,i]));
  return{burst:S.burst,layers:S.layers.map(L=>({type:L.type,color:L.color,seed:L.seed,sec:L.sec})),
   slots:S.slots.map(sl=>({ch:sl.ch,pause:sl.pause,pauseN:sl.pauseN,cols:sl.cols.map(c=>({ch:c.ch,kind:c.kind,color:c.color,L:Li.get(c.L)}))}))}}
 function loadState(e){
- const st=e.state,layers=st.layers.map(L=>L.type==='del'?{...L,chars:[]}:{...L});
+ /* letters saved under an earlier palette (the example included) come back in the current colours */
+ const re=c=>c&&OLDCOL[String(c).toLowerCase()]||c;
+ const st=e.state,layers=st.layers.map(L=>L.type==='del'?{...L,color:re(L.color),chars:[]}:{...L});
  S.slots=st.slots.map(o=>{const sl={ch:o.ch,pause:o.pause,pauseN:o.pauseN,cols:[]};
-  o.cols.forEach(c=>{const k={type:'del',ch:c.ch,slot:sl,color:c.color,kind:c.kind,L:layers[c.L]};sl.cols.push(k);layers[c.L].chars.push(k)});return sl});
+  o.cols.forEach(c=>{const k={type:'del',ch:c.ch,slot:sl,color:re(c.color),kind:c.kind,L:layers[c.L]};sl.cols.push(k);layers[c.L].chars.push(k)});return sl});
  S.layers=layers;S.burst=st.burst;S.vis=S.slots.filter(x=>x.ch!=null);S.text=e.text;ta.value=e.text;S.openId=e.id;
 }
 function restore(e){loadState(e);setHint('write','(a letter from your letters)');render();ta.focus()}
@@ -1174,7 +1176,8 @@ addEventListener('pagehide',flushSave);
 /* thumbnails: the same plant as the page, small and seen through the same mosaic (filter #mosT, 3px cells):
    still writing = a yellow flower, not sent yet = grey tufts (one per hesitated word) with white marks, flew away = a bare head.
    colours saved by earlier palettes are mapped onto the current one */
-const OLDCOL={'#ff9a1f':'#ecc8b4','#ff4f97':'#b9919c','#48b4f0':'#cbb6d8','#ffd60a':'#ddd2c3','#e2a6bb':'#b9919c','#9db1c3':'#cbb6d8','#d9d8ad':'#ddd2c3','#a6a989':'#ddd2c3','#e8ad9a':'#ecc8b4','#b3a9d1':'#cbb6d8','#a7bfc1':'#cbb6d8','#d4a3c6':'#b9919c'};
+const OLDCOL={'#ff9a1f':'#ecc8b4','#ff4f97':'#b9919c','#48b4f0':'#cbb6d8','#ffd60a':'#ddd2c3','#e2a6bb':'#b9919c','#9db1c3':'#cbb6d8','#d9d8ad':'#ddd2c3','#a6a989':'#ddd2c3','#e8ad9a':'#ecc8b4','#b3a9d1':'#cbb6d8','#a7bfc1':'#cbb6d8','#d4a3c6':'#b9919c',
+ '#ef9f74':'#ecc8b4','#e79bbf':'#b9919c','#7fb0da':'#cbb6d8','#efd35a':'#ddd2c3','#86c69b':'#cbb6d8'};
 /* the card picture: a strip of the soil, with the little plant standing on it */
 function coreThumb(e){
  const TW=260,TH=84,GT=26,wh=TH-GT,vw=e.x1!=null?Math.max(180,Math.min(420,e.x1-e.x0+80)):220,mid=e.x1!=null?(e.x0+e.x1)/2:(e.cx||110),x0=Math.max(0,mid-vw/2),vh=wh*vw/TW;
